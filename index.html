@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Voyage Galactic</title>
+    <!-- base.css pose la mise en page. style.css est à toi : couleurs et animations. -->
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="progression" aria-hidden="true"></div>
+
+    <header class="barre">
+      <a class="logo" href="#">Comète</a>
+      <nav class="barre__liens">
+        <a href="#jeu">Le jeu</a>
+        <a href="#regles">Les règles</a>
+        <a href="#apercu">L'aperçu</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <!-- Le décor : purement visuel, masqué aux lecteurs d'écran. -->
+        <div class="decor" aria-hidden="true">
+          <span class="planete"></span>
+          <span class="etoile" style="--x: 8%; --y: 18%; --i: 0"></span>
+          <span class="etoile" style="--x: 22%; --y: 72%; --i: 1"></span>
+          <span class="etoile" style="--x: 37%; --y: 12%; --i: 2"></span>
+          <span class="etoile" style="--x: 48%; --y: 84%; --i: 3"></span>
+          <span class="etoile" style="--x: 58%; --y: 30%; --i: 4"></span>
+          <span class="etoile" style="--x: 71%; --y: 76%; --i: 5"></span>
+          <span class="etoile" style="--x: 84%; --y: 44%; --i: 6"></span>
+          <span class="etoile" style="--x: 93%; --y: 88%; --i: 7"></span>
+          <span class="etoile" style="--x: 15%; --y: 45%; --i: 8"></span>
+          <span class="etoile" style="--x: 30%; --y: 35%; --i: 9"></span>
+          <span class="etoile" style="--x: 65%; --y: 8%; --i: 10"></span>
+          <span class="etoile" style="--x: 78%; --y: 60%; --i: 11"></span>
+          <span class="filante" style="--x: 10%; --y: 10%; --i: 0"></span>
+          <span class="filante" style="--x: 45%; --y: 5%; --i: 1"></span>
+          <span class="filante" style="--x: 25%; --y: 40%; --i: 2"></span>
+        </div>
+
+        <div class="hero__texte">
+          <p class="surtitre entree" style="--i: 0">Jeu d'arcade en 3D</p>
+          <h1 class="titre entree" style="--i: 1">Comète</h1>
+          <p class="pitch entree" style="--i: 2">Pilote une comète, attrape les étoiles, évite les astéroïdes.</p>
+          <a class="bouton entree" href="#jeu" style="--i: 3">Jouer</a>
+        </div>
+
+        <!-- La mascotte, dessinée en CSS. Tu la remplaces par la tienne à l'étape 8. -->
+        <div class="hero__mascotte" aria-hidden="true">
+          <div id="moon"></div>
+          <span class="ombre"></span>
+        </div>
+      </section>
+   
+      
+      <!-- Jour 2, TP 1 : trois cartes qui se retournent -->
+      <section class="section" id="jeu">
+        <h2 class="section__titre">Le jeu</h2>
+        <p class="section__intro">Trois choses à savoir avant de décoller. Survole une carte, ou sélectionne-la au clavier.</p>
+
+        <div class="cartes">
+          <!-- tabindex="0" rend la carte atteignable avec la touche Tab et au doigt. -->
+          <article class="carte" tabindex="0">
+            <div class="carte__interieur">
+              <div class="carte__face">
+                <span class="picto picto--etoile" aria-hidden="true"></span>
+                <h3>Attrape</h3>
+                <p>les étoiles</p>
+              </div>
+              <div class="carte__dos">
+                <h3>+1 point</h3>
+                <p>Chaque étoile attrapée rapporte un point. Dix à la suite doublent ton score.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="carte" tabindex="0">
+            <div class="carte__interieur">
+              <div class="carte__face">
+                <span class="picto picto--asteroide" aria-hidden="true"></span>
+                <h3>Évite</h3>
+                <p>les astéroïdes</p>
+              </div>
+              <div class="carte__dos">
+                <h3>Trois vies</h3>
+                <p>Un choc te coûte une vie. À la troisième, la partie s'arrête.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="carte" tabindex="0">
+            <div class="carte__interieur">
+              <div class="carte__face">
+                <span class="picto picto--touches" aria-hidden="true"></span>
+                <h3>Dirige</h3>
+                <p>ta comète</p>
+              </div>
+              <div class="carte__dos">
+                <h3>Les flèches</h3>
+                <p>Gauche et droite pour changer de couloir, espace pour accélérer.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Jour 2, TP 2 : des étapes qui apparaissent au défilement -->
+      <section class="section" id="regles">
+        <h2 class="section__titre">Les règles</h2>
+        <p class="section__intro">Une partie dure deux minutes. Voici comment elle se déroule.</p>
+
+        <ol class="etapes">
+          <li class="etape">
+            <h3>Le décollage</h3>
+            <p>La comète part doucement. Tu as dix secondes pour prendre les commandes en main.</p>
+          </li>
+          <li class="etape">
+            <h3>La ceinture d'astéroïdes</h3>
+            <p>Les obstacles arrivent, de plus en plus vite. Les étoiles se cachent entre eux.</p>
+          </li>
+          <li class="etape">
+            <h3>La pluie d'étoiles</h3>
+            <p>Pendant vingt secondes, chaque étoile compte double.</p>
+          </li>
+          <li class="etape">
+            <h3>L'arrivée</h3>
+            <p>Ton score s'affiche. Tu peux rejouer pour le battre.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Jour 2, TP 1 puis TP 3 : un cube en CSS, puis une vraie scène 3D -->
+      <section class="section" id="apercu">
+        <h2 class="section__titre">L'aperçu</h2>
+        <p class="section__intro">Le jeu arrive bientôt. En attendant, voici sa première forme en 3D.</p>
+
+        <div class="vitrine">
+          <canvas id="scene" aria-label="Un cube en 3D qui tourne"></canvas>
+          
+          <!-- <div class="cube">
+            <div class="cube__face cube__face--avant">avant</div>
+            <div class="cube__face cube__face--arriere">arrière</div>
+            <div class="cube__face cube__face--droite">droite</div>
+            <div class="cube__face cube__face--gauche">gauche</div>
+            <div class="cube__face cube__face--haut">haut</div>
+            <div class="cube__face cube__face--bas">bas</div>
+          </div> -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <p>Comète, un projet du module INFET15.</p>
+    </footer>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

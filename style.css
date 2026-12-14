@@ -1,6 +1,11 @@
-/* TP 2 : le hero de ton jeu. */
+/* =============================================================
+   style.css — couleurs et animations de la page d'accueil
+   (la mise en page de base est dans base.css)
+   ============================================================= */
 
-/* Étape 1 : les couleurs de ton jeu. */
+
+/* ==================== COULEURS ==================== */
+
 :root {
   --fond: #270d30;
   --texte: #eceefa;
@@ -9,99 +14,135 @@
   --decor: #cf00cc;
 }
 
-/* Étape 2 : l'entrée du texte */
+
+/* ==================== ANIMATIONS (keyframes) ==================== */
+
+/* Entrée du texte du hero : monte en apparaissant. */
 @keyframes monte {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
+  from { opacity: 0; transform: translateY(24px); }
 }
 
+/* Entrée de la barre de navigation : descend depuis le haut. */
+@keyframes descend {
+  from { opacity: 0; transform: translateY(-100%); }
+}
+
+/* Simple fondu (version « animations réduites »). */
+@keyframes apparait {
+  from { opacity: 0; }
+}
+
+/* Étoiles qui scintillent. */
+@keyframes scintille {
+  0%, 100% { scale: 0.7; opacity: 0.25; }
+  50%      { scale: 1.3; opacity: 1; }
+}
+
+/* Planète qui dérive lentement. */
+@keyframes derive {
+  to { translate: -40px 30px; rotate: 20deg; }
+}
+
+/* Étoile filante : traverse puis reste cachée jusqu'au prochain passage. */
+@keyframes file {
+  0%        { opacity: 0; translate: 0 0; }
+  5%        { opacity: 1; }
+  20%, 100% { opacity: 0; translate: 300px 175px; }
+}
+
+/* Mascotte qui flotte de haut en bas. */
+@keyframes flotte {
+  0%, 100% { translate: 0 -10px; }
+  50%      { translate: 0 10px; }
+}
+
+/* Ombre sous la mascotte qui grandit / rétrécit. */
+@keyframes ombre {
+  0%, 100% { scale: 0.9; }
+  50%      { scale: 1.1; opacity: 0.3; }
+}
+
+/* Halo qui s'élargit autour du bouton « Jouer ». */
+@keyframes halo {
+  from { scale: 1; opacity: 0.7; }
+  to   { scale: 1.35 1.8; opacity: 0; }
+}
+
+/* Barre de progression liée au défilement. */
+@keyframes remplit {
+  from { transform: scaleX(0); }
+}
+
+/* Étapes des règles qui arrivent au défilement. */
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(40px); }
+}
+
+
+/* ==================== BARRE DE NAVIGATION ==================== */
+
+.barre {
+  animation: descend 400ms ease-out both;
+}
+
+/* Soulignement qui se déroule au survol. */
+.barre__liens a {
+  position: relative;
+}
+
+.barre__liens a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: var(--accent);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 240ms ease-out;
+}
+
+.barre__liens a:hover::after,
+.barre__liens a:focus-visible::after {
+  scale: 1 1;
+}
+
+
+/* ==================== HERO ==================== */
+
+/* Textes qui entrent l'un après l'autre (--i = ordre, défini dans le HTML). */
 .entree {
   animation: monte 480ms ease-out both;
-}
-
-/* Étape 3 : les entrées décalées */
-.entree {
   animation-delay: calc(var(--i) * 120ms + 300ms);
 }
 
-/* Étape 4 : les étoiles */
-@keyframes scintille {
-  0%, 100% {
-    scale: 0.7;
-    opacity: 0.25;
-  }
-  50% {
-    scale: 1.3;
-    opacity: 1;
-  }
-}
+/* --- Décor --- */
 
 .etoile {
   animation: scintille 2.4s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -370ms);
-}
-
-
-/* Étape 5 : la planète */
-@keyframes derive {
-  to {
-    translate: -40px 30px;
-    rotate: 20deg;
-  }
+  animation-delay: calc(var(--i) * -370ms); /* délai négatif = déjà en cours au chargement */
 }
 
 .planete {
   animation: derive 14s ease-in-out infinite alternate;
 }
 
-/* Étape 6 : la mascotte */
-@keyframes flotte {
-  0%, 100% { translate: 0 -10px; }
-  50%      { translate: 0 10px; }
+.filante {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 120px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, var(--texte));
+  rotate: 30deg;
+  opacity: 0;
+  animation: file 6s ease-out infinite;
+  animation-delay: calc(var(--i) * 2s);
 }
 
-@keyframes ombre {
-  0%, 100% {
-    scale: 0.9;
-  }
-  50% {
-    scale: 1.1;
-    opacity: 0.3;
-  }
-}
-
-@keyframes queue {
-  0%, 100% { scale: 0.8 1; }  /* X Y → seulement X */
-  50%      { scale: 1.1 1; }
-}
-
-
-.comete {
-  animation: flotte 1.6s ease-in-out infinite, alternate;
-}
-
-.ombre {
-  animation: ombre 2.5s ease-in-out infinite, alternate;
-}
-
-.comete__queue {
-  transform-origin: right center;
-  animation: queue 800ms ease-in-out infinite alternate;
-}
-
-/* Étape 7 : le bouton */
-@keyframes halo {
-  from{
-    scale: 1;
-    opacity: 0.7;
-  }
-  to {
-    scale: 1.35 1.8;
-    opacity: 0;
-  }
-}
+/* --- Bouton « Jouer » --- */
 
 .bouton {
   transition: translate 240ms ease-out;
@@ -120,65 +161,55 @@
   animation: halo 1.8s ease-out infinite;
 }
 
-/* Étape 8 : ta mascotte */
 
-/* ------------   LA LUNE   -----------*/
-
-#moon{
-  --eight-w: 2vw;
-  text-align: center;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font: inherit;
-  vertical-align: baseline;
-  width: 200px;
-  height: 200px;
-  background: radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 64% 7%/1em 1em,radial-gradient(circle,#999 50%,rgba(153,153,153,0) 51%) 63.5% 6.5%/1.1em 1.1em,radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 22% 24%/3em 3em,radial-gradient(circle,#999 50%,rgba(153,153,153,0) 51%) 21% 23%/3.1em 3.1em,radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 74% 34%/2em 2em,radial-gradient(circle,#999 50%,rgba(153,153,153,0) 51%) 73.5% 33.5%/2.1em 2.1em,radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 14% 57%/1em 1em,radial-gradient(circle,#999 50%,rgba(153,153,153,0) 51%) 13.5% 56.5%/1.1em 1.1em,radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 26% 65%/1em 1em,radial-gradient(circle,#999 50%,rgba(153,153,153,0) 51%) 25.5% 64.5%/1.1em 1.1em,radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 54% 54%/1em 1em,radial-gradient(circle,#999 50%,rgba(153,153,153,0) 51%) 53.5% 53.5%/1.1em 1.1em,radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 85% 54%/1em 1em,radial-gradient(circle,#ccc 50%,rgba(204,204,204,0) 51%) 86% 54.5%/1.2em 1.2em,radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 44% 94%/2.8em 2.8em,radial-gradient(circle,#ccc 50%,rgba(204,204,204,0) 51%) 44% 96%/3.1em 3.1em,radial-gradient(circle,#aaa 50%,rgba(170,170,170,0) 51%) 86% 75%/1em 1em,radial-gradient(circle,#999 50%,rgba(153,153,153,0) 51%) 85.5% 74.5%/1.1em 1.1em,radial-gradient(circle,rgba(0,0,0,0) 50%,rgba(0,0,0,0.1) 51%) -4.5em -4.5em/18em 18em;
-  background-repeat: no-repeat;
-  background-color: #ccc;
-  border-radius: 50%;
-
-  &::before{
-    font-size: 16px;
-    --eight-w: 2vw;
-    text-align: center;
-    font: inherit;
-    display: block;
-    content: '';
-    position: absolute;
-    width: 80px;
-    height: 40px;
-    left: 50%;
-    margin-left: -40px;
-    animation: haunted-spin 4s linear infinite;
-    top: -52px;
-    background: no-repeat radial-gradient(black 50%,rgba(0,0,0,0) 52%) 20% 70%/.6em .6em,no-repeat radial-gradient(black 50%,rgba(0,0,0,0) 52%) 20% 30%/.6em .6em,no-repeat radial-gradient(black 50%,rgba(0,0,0,0) 52%) 35% 50%/1em 1em,no-repeat linear-gradient(white,white) 0 50%/92% 100%,repeat-y radial-gradient(circle at 0 50%,white 38%,rgba(255,255,255,0) 39%) 113% 0/1em 33.333%;
-    border-radius: 2em 0 0 2em;
-    transform-origin: 50% 9.5em;
-  }
-
-  &::after{
-    --eight-w: 2vw;
-    text-align: center;
-    font: inherit;
-    display: block;
-    content: '';
-    position: absolute;
-    width: 80px;
-    height: 40px;
-    left: 50%;
-    margin-left: -40px;
-    animation: haunted-spin 4s linear infinite;
-    bottom: -52px;
-    background: no-repeat radial-gradient(black 50%,rgba(0,0,0,0) 52%) 80% 70%/.6em .6em,no-repeat radial-gradient(black 50%,rgba(0,0,0,0) 52%) 80% 30%/.6em .6em,no-repeat radial-gradient(black 50%,rgba(0,0,0,0) 52%) 65% 50%/1em 1em,no-repeat linear-gradient(white,white) 100% 50%/92% 100%,repeat-y radial-gradient(circle at 100% 50%,white 38%,rgba(255,255,255,0) 39%) -13% 0/1em 33.333%;
-    border-radius: 0 2em 2em 0;
-    transform-origin: 50% -7em;
-  }
-}
+/* ==================== MASCOTTE : LA LUNE ==================== */
+/* Tout est dessiné avec des dégradés :
+   - #moon          → la lune et ses cratères
+   - #moon::before  → le fantôme du haut
+   - #moon::after   → le fantôme du bas
+   Les fantômes tournent autour grâce à « haunted-spin » (base.css). */
 
 #moon {
-  animation: flotte 2.5s ease-in-out infinite, alternate;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background-color: #ccc;
+  background-repeat: no-repeat;
+  /* Chaque cratère = 2 cercles (un clair + un foncé légèrement décalé) ; le dernier = ombre globale. */
+  background-image:
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #999 50%, transparent 51%),
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #999 50%, transparent 51%),
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #999 50%, transparent 51%),
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #999 50%, transparent 51%),
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #999 50%, transparent 51%),
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #999 50%, transparent 51%),
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #ccc 50%, transparent 51%),
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #ccc 50%, transparent 51%),
+    radial-gradient(circle, #aaa 50%, transparent 51%), radial-gradient(circle, #999 50%, transparent 51%),
+    radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.1) 51%);
+  background-position:
+    64% 7%, 63.5% 6.5%,
+    22% 24%, 21% 23%,
+    74% 34%, 73.5% 33.5%,
+    14% 57%, 13.5% 56.5%,
+    26% 65%, 25.5% 64.5%,
+    54% 54%, 53.5% 53.5%,
+    85% 54%, 86% 54.5%,
+    44% 94%, 44% 96%,
+    86% 75%, 85.5% 74.5%,
+    -4.5em -4.5em;
+  background-size:
+    1em 1em, 1.1em 1.1em,
+    3em 3em, 3.1em 3.1em,
+    2em 2em, 2.1em 2.1em,
+    1em 1em, 1.1em 1.1em,
+    1em 1em, 1.1em 1.1em,
+    1em 1em, 1.1em 1.1em,
+    1em 1em, 1.2em 1.2em,
+    2.8em 2.8em, 3.1em 3.1em,
+    1em 1em, 1.1em 1.1em,
+    18em 18em;
+  animation: flotte 2.5s ease-in-out infinite;
   transition: translate 240ms ease-out;
 }
 
@@ -186,120 +217,64 @@
   translate: 0 -20px;
 }
 
-/* Étape 9 : ton décor */
-@keyframes file {
-  0%   { opacity: 0; translate: 0 0; }
-  5%   { opacity: 1; }
-  20%  { opacity: 0; translate: 300px 175px; }
-  100% { opacity: 0; translate: 300px 175px; }
-}
-
-.filante {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 120px;
-  height: 2px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, transparent, var(--texte));
-  rotate: 30deg;
-  opacity: 0;
-  animation: file 6s ease-out infinite;
-  animation-delay: calc(var(--i) * 2s);
-}
-
-
-/* Étape 10 : ta barre de navigation */
-
-.barre__liens a {
-  position: relative;
-}
-.barre__liens a::after {
+/* Base commune aux deux fantômes. */
+#moon::before,
+#moon::after {
   content: '';
+  display: block;
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  height: 2px;
-  background: var(--accent);
-  scale: 0 1;
-  transform-origin: left;
-  transition: scale 240ms ease-out;
-}
-.barre__liens a:hover::after,
-.barre__liens a:focus-visible::after {
-  scale: 1 1;
+  left: 50%;
+  width: 80px;
+  height: 40px;
+  margin-left: -40px;
+  animation: haunted-spin 4s linear infinite;
 }
 
-/* L'entrée de la barre */
-@keyframes descend {
-  from {
-    opacity: 0;
-    transform: translateY(-100%);
-  }
+/* Fantôme du haut : yeux + bouche (noir), corps (blanc), bas ondulé. */
+#moon::before {
+  top: -52px;
+  background:
+    no-repeat radial-gradient(black 50%, transparent 52%) 20% 70% / 0.6em 0.6em,
+    no-repeat radial-gradient(black 50%, transparent 52%) 20% 30% / 0.6em 0.6em,
+    no-repeat radial-gradient(black 50%, transparent 52%) 35% 50% / 1em 1em,
+    no-repeat linear-gradient(white, white) 0 50% / 92% 100%,
+    repeat-y radial-gradient(circle at 0 50%, white 38%, transparent 39%) 113% 0 / 1em 33.333%;
+  border-radius: 2em 0 0 2em;
+  transform-origin: 50% 9.5em;
 }
 
-.barre {
-  animation: descend 400ms ease-out both;
+/* Fantôme du bas : même chose, en miroir. */
+#moon::after {
+  bottom: -52px;
+  background:
+    no-repeat radial-gradient(black 50%, transparent 52%) 80% 70% / 0.6em 0.6em,
+    no-repeat radial-gradient(black 50%, transparent 52%) 80% 30% / 0.6em 0.6em,
+    no-repeat radial-gradient(black 50%, transparent 52%) 65% 50% / 1em 1em,
+    no-repeat linear-gradient(white, white) 100% 50% / 92% 100%,
+    repeat-y radial-gradient(circle at 100% 50%, white 38%, transparent 39%) -13% 0 / 1em 33.333%;
+  border-radius: 0 2em 2em 0;
+  transform-origin: 50% -7em;
 }
 
-/* Étape 11 : prefers-reduced-motion */
-
-@keyframes apparait {
-  from {
-    opacity: 0;
-  }
+.ombre {
+  animation: ombre 2.5s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  /* Les boucles : remplace ces classes par les tiennes. */
-  .etoile,
-  .planete,
-  #moon,
-  .ombre,
-  .filante,
-  .bouton::after {
-    animation: none;
-  }
-  /* Les entrées : un fondu, sans déplacement. */
-  .entree,
-  .barre {
-    animation-name: apparait;
-  }
-  /* Les réactions au survol aussi. */
-  .bouton,
-  .hero__mascotte {
-    transition: none;
-  }
-  /* -- Cartes -- */
-  .carte__interieur {
-    transition: none;
-  }
-  /* -- Cube -- */
-  .cube {
-    animation: none;
-    transform: rotateX(-20deg) rotateY(30deg);
-  }
+
+/* ==================== SECTIONS ==================== */
+
+.section__titre {
+  font-size: clamp(2rem, 6vw, 3.2rem);
 }
 
-/* ==================== Jour 2, TP 1 : les cartes et le cube ==================== */
+/* --- Cartes qui se retournent --- */
 
-/* Les cartes */
-
-.carte {
-  perspective: 1000px;
-}
 .cartes {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-.carte__face,
-.carte__dos {
-  backface-visibility: hidden;
-}
-
-.carte__dos {
-  transform: rotateY(180deg);
+.carte {
+  perspective: 1000px;
 }
 
 .carte__interieur {
@@ -307,128 +282,29 @@
   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.carte__face,
+.carte__dos {
+  backface-visibility: hidden; /* on ne voit pas une face par derrière */
+}
+
+.carte__dos {
+  transform: rotateY(180deg);
+}
+
 .carte:hover .carte__interieur,
 .carte:focus .carte__interieur {
   transform: rotateY(180deg);
 }
 
+/* --- Vitrine de la scène 3D --- */
 
-/* Le cube */
-
-@keyframes tourne-cube {
-  from {
-    transform: rotateX(-20deg) rotateY(0deg);
-  }
-  to {
-    transform: rotateX(-20deg) rotateY(360deg);
-  }
-}
-.cube:hover .cube__face--avant {
-  transform: translateZ(130px);
-}
-.cube:hover .cube__face--arriere {
-  transform: rotateY(180deg) translateZ(130px);
-}
-.cube:hover .cube__face--droite {
-  transform: rotateY(90deg) translateZ(130px);
-}
-.cube:hover .cube__face--gauche {
-  transform: rotateY(-90deg) translateZ(130px);
-}
-.cube:hover .cube__face--bas {
-  transform: rotateX(-90deg) translateZ(130px);
-}
-.cube:hover .cube__face--haut {
-  transform: rotateX(90deg) translateZ(130px);
-}
-
-.vitrine {
-  perspective: 800px;
-}
-
-.cube {
-  transform-style: preserve-3d;
-  transform: rotateX(-20deg) rotateY(30deg);
-  animation: tourne-cube 12s linear infinite;
-}
-.cube__face--avant {
-  transform: translateZ(80px);
-  transition: transform 240ms ease-out;
-}
-.cube__face--arriere {
-  transform: rotateY(180deg) translateZ(80px);
-  transition: transform 240ms ease-out;
-}
-.cube__face--droite {
-  transform: rotateY(90deg) translateZ(80px);
-  transition: transform 240ms ease-out;
-}
-.cube__face--gauche {
-  transform: rotateY(-90deg) translateZ(80px);
-  transition: transform 240ms ease-out;
-}
-.cube__face--bas {
-  transform: rotateX(-90deg) translateZ(80px);
-  transition: transform 240ms ease-out;
-}
-.cube__face--haut {
-  transform: rotateX(90deg) translateZ(80px);
-  transition: transform 240ms ease-out;
+.vitrine--jeu {
+  height: min(70vh, 560px);
 }
 
 
-/* ==================== Jour 2, TP 2 : responsive et scroll ==================== */
-
-/* La page s'adapte */
-
-.section__titre {
-  font-size: clamp(2rem, 6vw, 3.2rem);
-}
-
-@media (max-width: 700px) {
-  .etapes {
-    grid-template-columns: 1fr;
-  }
-  /* à toi pour le menu et la vitrine */
-  .barre__liens {
-    display: none;
-  }
-
-  .vitrine {
-    height: 280px;
-  }
-
-  .cube {
-    scale: 0.7;
-  }
-}
-
-/* La page réagit au défilement */
-
-@keyframes remplit {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-.progression {
-  transform-origin: left;
-  animation: remplit linear both;
-  animation-timeline: scroll();
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-}
-
-.etape {
-  animation: arrive linear both;
-  animation-timeline: view();
-  animation-range: entry 0% cover 60%;
-}
+/* ==================== DÉFILEMENT ==================== */
+/* Uniquement pour les navigateurs qui gèrent les animations liées au scroll. */
 
 @supports (animation-timeline: view()) {
   .progression {
@@ -436,6 +312,7 @@
     animation: remplit linear both;
     animation-timeline: scroll();
   }
+
   .etape {
     animation: arrive linear both;
     animation-timeline: view();
@@ -444,13 +321,45 @@
 }
 
 
+/* ==================== RESPONSIVE ==================== */
+
+@media (max-width: 700px) {
+  .etapes {
+    grid-template-columns: 1fr;
+  }
+
+  .barre__liens {
+    display: none;
+  }
+}
 
 
+/* ==================== ANIMATIONS RÉDUITES ==================== */
+/* Respecte le réglage système « réduire les animations ». */
 
+@media (prefers-reduced-motion: reduce) {
+  /* Les boucles s'arrêtent. */
+  .etoile,
+  .planete,
+  .filante,
+  #moon,
+  #moon::before,
+  #moon::after,
+  .ombre,
+  .bouton::after {
+    animation: none;
+  }
 
+  /* Les entrées deviennent un simple fondu. */
+  .entree,
+  .barre {
+    animation-name: apparait;
+  }
 
-
-
-.vitrine--jeu {
-  height: min(70vh, 560px);
+  /* Pas de mouvement au survol. */
+  .bouton,
+  #moon,
+  .carte__interieur {
+    transition: none;
+  }
 }

@@ -55,6 +55,7 @@ const DISTANCE_SORTIE = 0.9;   // à quelle distance du centre de la sortie on a
 let etat = 'intro';
 let chrono = 0;
 let indexNiveau = 0;
+let enPause = false;
 
 // Ce qui change à chaque niveau (on les recrée à chaque chargement).
 let niveau;
@@ -85,6 +86,7 @@ function chargerNiveau(index) {
   // 4. On repart en intro.
   etat = 'intro';
   chrono = 0;
+  enPause = false;
   infoNiveau.textContent = `Niveau ${index + 1} / ${niveaux.length}`;
   afficherMessage(`Niveau ${index + 1}`, 'Mémorise le plan…');
 }
@@ -119,6 +121,24 @@ addEventListener('keydown', (e) => {
   else if (etat === 'fin') chargerNiveau(0);
 });
 
+// ==================== PAUSE ====================
+// La pause n'est possible que pendant la partie (pas pendant l'intro ni sur un écran de fin).
+function basculerPause() {
+  if (etat !== 'jeu') return;
+  enPause = !enPause;
+  if (enPause) afficherMessage('Pause', 'Appuie sur P pour reprendre');
+  else cacherMessage();
+}
+
+addEventListener('keydown', (e) => {
+  if (e.code === 'KeyP' || e.code === 'Escape') basculerPause();
+});
+
+// Pause automatique si on quitte la fenêtre (autre onglet, clic à côté de la vitrine…).
+addEventListener('blur', () => {
+  if (!enPause) basculerPause();
+});
+
 // ==================== CAMÉRA : VUE DU DESSUS ====================
 // Place la caméra assez haut pour voir toute la carte.
 function cadrerCarte() {
@@ -148,6 +168,8 @@ lancerBoucle(renderer, {
   selecteur: document.querySelector('#fps'),
   affichage: document.querySelector('#fps-reel'),
   mettreAJour: (delta, temps) => {
+    if (enPause) return;   // en pause, plus rien ne bouge (mais l'image reste affichée)
+
     chrono += delta;
 
     // La sortie pulse pour qu'on la repère dans le noir.

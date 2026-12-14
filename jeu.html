@@ -24,6 +24,7 @@
 
       /* ---------- Le message au centre (niveau, gagné, perdu) ---------- */
       #message {
+        background: radial-gradient(circle, #000a 0%, transparent 60%);   /* voile sombre derrière le texte */
         position: fixed; inset: 0;
         display: grid; place-content: center; text-align: center; gap: 8px;
         pointer-events: none;                     /* les clics passent à travers */
@@ -52,7 +53,7 @@
 
     <div id="infos">
       <strong id="info-niveau">Niveau 1</strong><br />
-      <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> bouger · <kbd>Espace</kbd> lumière
+      <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> bouger · <kbd>Espace</kbd> lumière · <kbd>P</kbd> pause
     </div>
 
     <div id="message">

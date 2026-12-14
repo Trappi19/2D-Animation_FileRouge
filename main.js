@@ -5,9 +5,12 @@
 //    2. La scène        5. Le personnage (lune + fantômes)
 //    3. Caméra/rendu    6. Redimensionnement + boucle d'animation
 // =============================================================
+// ==================== * Import ====================
+
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
+import { lancerBoucle } from './src/boucle.js';
+import { creerLune, creerFantome } from './src/personnages.js';
 
 // ==================== 1. OUTILS ====================
 
@@ -81,74 +84,10 @@ scene.add(sol);
 //       └── orbite (Group)      → tourne autour de la lune
 //           └── fantômes ×2
 
-// --- La lune ---
-
-const lune = new THREE.Group();
-
-// Le corps de la lune : une sphère grise mate (rayon 1).
-const sphere = new THREE.Mesh(
-  new THREE.SphereGeometry(1, 64, 32),
-  new THREE.MeshStandardMaterial({ color: '#cccccc', roughness: 1 }),
-);
-lune.add(sphere);
-
-// Les cratères : [angle horizontal, angle vertical, taille], angles en degrés.
-const crateres = [
-  [20, 35, 0.28], [-30, 10, 0.18], [60, -20, 0.22], [0, -45, 0.3],
-  [-70, 40, 0.12], [100, 15, 0.2], [150, -30, 0.25], [-120, -10, 0.16],
-  [200, 45, 0.14], [-160, 25, 0.22], [40, 70, 0.1], [80, -60, 0.15],
-];
-const matiereCratere = new THREE.MeshStandardMaterial({ color: '#a5a5a5', roughness: 1 });
-
-for (const [h, v, taille] of crateres) {
-  // Conversion des angles en un point de la surface de la sphère.
-  const theta = THREE.MathUtils.degToRad(h);
-  const phi = THREE.MathUtils.degToRad(v);
-  const direction = new THREE.Vector3(
-    Math.cos(phi) * Math.sin(theta),
-    Math.sin(phi),
-    Math.cos(phi) * Math.cos(theta),
-  );
-
-  const cratere = new THREE.Mesh(new THREE.SphereGeometry(taille, 24, 12), matiereCratere);
-  cratere.scale.z = 0.15;                              // aplati comme une pastille
-  cratere.position.copy(direction);                    // posé sur la surface
-  cratere.lookAt(direction.clone().multiplyScalar(2)); // tourné vers l'extérieur
-  lune.add(cratere);
-}
+// --- La lune 
+const lune = creerLune();
 
 // --- Les fantômes ---
-
-// Fabrique un fantôme : tête, corps, bas ondulé, yeux et bouche.
-function creerFantome() {
-  const fantome = new THREE.Group();
-  const blanc = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.25 });
-  const noir = new THREE.MeshBasicMaterial({ color: '#000000' });
-
-  const tete = new THREE.Mesh(new THREE.SphereGeometry(0.25, 32, 16), blanc);
-  tete.position.y = 0.2;
-
-  const corps = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.4, 32), blanc);
-
-  fantome.add(tete, corps);
-
-  // Le bas ondulé : 6 petites boules réparties en cercle.
-  for (let i = 0; i < 6; i++) {
-    const angle = (i / 6) * Math.PI * 2;
-    const vague = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 8), blanc);
-    vague.position.set(Math.cos(angle) * 0.16, -0.2, Math.sin(angle) * 0.16);
-    fantome.add(vague);
-  }
-
-  // Les yeux et la bouche [x, y, rayon], sur la face avant (+z).
-  for (const [x, y, r] of [[-0.09, 0.28, 0.045], [0.09, 0.28, 0.045], [0, 0.14, 0.065]]) {
-    const point = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 8), noir);
-    point.position.set(x, y, 0.23);
-    fantome.add(point);
-  }
-
-  return fantome;
-}
 
 // L'orbite est rangée dans un groupe penché : on fait tourner « orbite »,
 // et « inclinaison » garde l'angle fixe.
@@ -204,4 +143,18 @@ renderer.setAnimationLoop((temps) => {
   }
   controles.update(); // obligatoire avec enableDamping
   renderer.render(scene, camera);
+});
+
+lancerBoucle(renderer, {
+  selecteur: document.querySelector('#fps'),
+  affichage: document.querySelector('#fps-reel'),
+  mettreAJour: (delta, temps) => {
+    if (!calme) {
+      lune.rotation.y = temps / 4000;
+      orbite.rotation.y = temps / 640;
+      personnage.position.y = Math.sin(temps / 400) * 0.08;
+    }
+    controles.update();
+  },
+  dessiner: () => renderer.render(scene, camera),
 });

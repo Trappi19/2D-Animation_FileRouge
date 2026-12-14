@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Éclipse</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      #jeu { display: block; width: 100vw; height: 100vh; }
+      #fps-boite {
+        position: fixed; top: 12px; left: 12px;   /* ici fixed, car le jeu prend toute la fenêtre */
+        color: #fff; font: 14px system-ui; display: flex; gap: 8px; align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="jeu"></canvas>
+    <label id="fps-boite">
+      FPS max
+      <select id="fps">
+        <option>30</option><option selected>60</option><option>75</option>
+        <option>90</option><option>120</option><option>144</option>
+        <option>165</option><option>180</option><option>240</option>
+      </select>
+      <span id="fps-reel"></span>
+    </label>
+    <script type="module" src="./src/jeu.js"></script>
+  </body>
+</html>

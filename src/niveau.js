@@ -38,6 +38,7 @@ export function construireNiveau(plan) {
   // Ce qu'on retient du niveau, pour le reste du jeu.
   let depart = null;
   let sortie = null;
+  let portail = null;     // le disque lumineux de la sortie (on l'anime dans jeu.js)
   const fantomes = [];
   const murs = [];        // la liste des murs, pour que la caméra puisse les détecter
 
@@ -61,7 +62,7 @@ export function construireNiveau(plan) {
       if (lettre === 'S') {
         sortie = position;
         // Un disque lumineux au sol pour repérer la sortie.
-        const portail = new THREE.Mesh(
+        portail = new THREE.Mesh(
           new THREE.CylinderGeometry(0.7, 0.7, 0.05, 32),
           new THREE.MeshStandardMaterial({ color: '#11c0c0', emissive: '#11c0c0', emissiveIntensity: 1 }),
         );
@@ -101,5 +102,5 @@ export function construireNiveau(plan) {
     return caseEstMur(colonne, ligne);
   }
 
-  return { groupe, largeur, profondeur, depart, sortie, fantomes, murs, estMur, versCase, versPosition, caseEstMur };
+  return { groupe, largeur, profondeur, depart, sortie, portail, fantomes, murs, estMur, versCase, versPosition, caseEstMur };
 }

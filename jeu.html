@@ -6,15 +6,40 @@
     <title>Éclipse</title>
     <style>
       html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      body { font-family: system-ui, sans-serif; color: #eceefa; }
       #jeu { display: block; width: 100vw; height: 100vh; }
+
+      /* ---------- Les infos en haut de l'écran ---------- */
       #fps-boite {
         position: fixed; top: 12px; left: 12px;   /* ici fixed, car le jeu prend toute la fenêtre */
-        color: #fff; font: 14px system-ui; display: flex; gap: 8px; align-items: center;
+        font-size: 14px; display: flex; gap: 8px; align-items: center;
       }
+      #infos {
+        position: fixed; top: 12px; right: 12px;
+        text-align: right; font-size: 14px; line-height: 1.5;
+      }
+      #infos kbd {
+        padding: 1px 6px; border: 1px solid #eceefa88; border-radius: 4px; font: inherit;
+      }
+
+      /* ---------- Le message au centre (niveau, gagné, perdu) ---------- */
+      #message {
+        position: fixed; inset: 0;
+        display: grid; place-content: center; text-align: center; gap: 8px;
+        pointer-events: none;                     /* les clics passent à travers */
+        opacity: 0; transition: opacity 0.4s;     /* caché par défaut, apparaît en fondu */
+      }
+      #message.visible { opacity: 1; }
+      #message h1 {
+        margin: 0; font-size: clamp(2rem, 8vw, 4rem);
+        text-shadow: 0 0 20px #11c0c0;            /* un halo, comme la sortie */
+      }
+      #message p { margin: 0; font-size: 1.2rem; color: #a9aed0; }
     </style>
   </head>
   <body>
     <canvas id="jeu"></canvas>
+
     <label id="fps-boite">
       FPS max
       <select id="fps">
@@ -24,6 +49,17 @@
       </select>
       <span id="fps-reel"></span>
     </label>
+
+    <div id="infos">
+      <strong id="info-niveau">Niveau 1</strong><br />
+      <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> bouger · <kbd>Espace</kbd> lumière
+    </div>
+
+    <div id="message">
+      <h1 id="message-titre"></h1>
+      <p id="message-texte"></p>
+    </div>
+
     <script type="module" src="./src/jeu.js"></script>
   </body>
 </html>

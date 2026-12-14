@@ -1,23 +1,3 @@
-// Les plans des niveaux. Une lettre = une case :
-//   #  mur        .  sol
-//   L  départ de la lune
-//   F  un fantôme
-//   S  la sortie
-// Toutes les lignes d'un niveau doivent avoir la même longueur.
-export const niveaux = [
-  [
-    '#############',
-    '#L....#.....#',
-    '#.###.#.###.#',
-    '#.#.....#F..#',
-    '#.#.###.#.###',
-    '#...#F......#',
-    '###.#.#####.#',
-    '#.....#....S#',
-    '#############',
-  ],
-];
-
 import * as THREE from 'three';
 import { creerFantome } from './personnages.js';
 
@@ -101,13 +81,25 @@ export function construireNiveau(plan) {
     });
   });
 
-  // Dit si une position 3D (x, z) tombe dans un mur. Servira aux collisions (étape 4).
-  function estMur(x, z) {
-    const colonne = Math.floor((x + largeur / 2) / TAILLE_CASE);
-    const ligne = Math.floor((z + profondeur / 2) / TAILLE_CASE);
-    const lettre = plan[ligne]?.[colonne];
-    return lettre === undefined || lettre === '#';   // hors de la carte = mur
+  // (x, z) en 3D → la case de la grille qui contient ce point. C'est l'inverse de versPosition.
+  function versCase(x, z) {
+    return {
+      colonne: Math.floor((x + largeur / 2) / TAILLE_CASE),
+      ligne: Math.floor((z + profondeur / 2) / TAILLE_CASE),
+    };
   }
 
-  return { groupe, largeur, profondeur, depart, sortie, fantomes, murs, estMur };
+  // Cette case est-elle un mur ? (en dehors de la carte = mur)
+  function caseEstMur(colonne, ligne) {
+    const lettre = plan[ligne]?.[colonne];
+    return lettre === undefined || lettre === '#';
+  }
+
+  // Cette position 3D (x, z) tombe-t-elle dans un mur ? Sert aux collisions de la lune.
+  function estMur(x, z) {
+    const { colonne, ligne } = versCase(x, z);
+    return caseEstMur(colonne, ligne);
+  }
+
+  return { groupe, largeur, profondeur, depart, sortie, fantomes, murs, estMur, versCase, versPosition, caseEstMur };
 }

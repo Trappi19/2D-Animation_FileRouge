@@ -63,6 +63,8 @@ export function creerFantome() {
     point.position.set(x, y, 0.23);
     fantome.add(point);
   }
-
+  
+  // On garde la matière des yeux sous la main pour pouvoir changer leur couleur (yeux rouges en chasse).
+  fantome.userData.matiereYeux = noir;
   return fantome;
 }

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { lancerBoucle } from './boucle.js';
-import { niveaux } from './niveau.js';
+import { niveaux } from './niveaux.js';
 import { construireNiveau, HAUTEUR_MUR } from './niveau.js';
 import { creerJoueur } from './joueur.js';
 import { creerCameraSuivi } from './camera.js';
+import { creerFantomes } from './fantomes.js';
 
 const canvas = document.querySelector('#jeu');
 
@@ -15,12 +16,18 @@ const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 2
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-
+renderer.shadowMap.enabled = true;                  // active les ombres
+renderer.shadowMap.type = THREE.PCFShadowMap;       // ombres aux bords lissés
 
 // ==================== LUMIÈRES D'INTRO ====================
-// Elles éclairent toute la carte pendant la vue du dessus (on les éteindra à l'étape 6).
-const ambiance = new THREE.AmbientLight(0xffffff, 0.6);
-const soleil = new THREE.DirectionalLight(0xffffff, 2);
+// Elles éclairent toute la carte pendant la vue du dessus, puis s'éteignent.
+const AMBIANCE_JOUR = 0.6;
+const SOLEIL_JOUR = 2;
+const AMBIANCE_NUIT = 0.02;   // presque rien : on devine juste les formes
+const DUREE_EXTINCTION = 1.5; // secondes pour passer du jour à la nuit
+
+const ambiance = new THREE.AmbientLight(0xffffff, AMBIANCE_JOUR);
+const soleil = new THREE.DirectionalLight(0xffffff, SOLEIL_JOUR);
 soleil.position.set(5, 10, 4);   // en hauteur et un peu de biais → relief sur les murs
 scene.add(ambiance, soleil);
 
@@ -31,6 +38,9 @@ scene.add(niveau.groupe);
 // ==================== LE JOUEUR ====================
 const joueur = creerJoueur(niveau);
 scene.add(joueur.objet);
+
+// ==================== LES FANTÔMES ====================
+const fantomes = creerFantomes(niveau, joueur);
 
 // ==================== CAMÉRA : VUE DU DESSUS ====================
 // Place la caméra assez haut pour voir toute la carte.
@@ -68,13 +78,27 @@ addEventListener('resize', () => {
 lancerBoucle(renderer, {
   selecteur: document.querySelector('#fps'),
   affichage: document.querySelector('#fps-reel'),
-  mettreAJour: (delta) => {
+  mettreAJour: (delta, temps) => {
     chrono += delta;
     if (etat === 'intro' && chrono >= DUREE_INTRO) etat = 'jeu';
 
     if (etat === 'jeu') {
-      joueur.mettreAJour(delta);
-      cameraSuivi.mettreAJour(delta);   // la caméra glisse du dessus vers l'arrière de la lune
+        // Extinction progressive : t va de 0 (jour) à 1 (nuit) en DUREE_EXTINCTION secondes.
+        const t = Math.min((chrono - DUREE_INTRO) / DUREE_EXTINCTION, 1);
+        ambiance.intensity = THREE.MathUtils.lerp(AMBIANCE_JOUR, AMBIANCE_NUIT, t);
+        soleil.intensity = THREE.MathUtils.lerp(SOLEIL_JOUR, 0, t);
+
+        joueur.mettreAJour(delta);
+        fantomes.mettreAJour(delta, temps);
+        cameraSuivi.mettreAJour(delta);   
+            
+        // Attrapé ? Lumière rouge, puis on recommence le niveau.
+        if (fantomes.aAttrape()) {
+            etat = 'perdu';
+            ambiance.color.set('#ff0000');
+            ambiance.intensity = 1;
+            setTimeout(() => location.reload(), 1500);
+        }// la caméra glisse du dessus vers l'arrière de la lune
     }
   },
   dessiner: () => renderer.render(scene, camera),

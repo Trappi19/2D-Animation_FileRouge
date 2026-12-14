@@ -1,19 +1,21 @@
 import * as THREE from 'three';
-import { creerLune } from './personnages.js';
 import { lancerBoucle } from './boucle.js';
-import { niveaux } from './niveaux.js';
-import { construireNiveau, HAUTEUR_MUR } from './niveaux.js';
+import { niveaux } from './niveau.js';
+import { construireNiveau, HAUTEUR_MUR } from './niveau.js';
+import { creerJoueur } from './joueur.js';
+import { creerCameraSuivi } from './camera.js';
 
 const canvas = document.querySelector('#jeu');
 
 // ==================== SCÈNE, CAMÉRA, RENDU ====================
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 200);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
+
 
 // ==================== LUMIÈRES D'INTRO ====================
 // Elles éclairent toute la carte pendant la vue du dessus (on les éteindra à l'étape 6).
@@ -26,12 +28,9 @@ scene.add(ambiance, soleil);
 const niveau = construireNiveau(niveaux[0]);
 scene.add(niveau.groupe);
 
-// ==================== LA LUNE ====================
-const lune = creerLune();
-lune.scale.setScalar(0.5);            // rayon 1 → 0,5 : elle tient dans une case
-lune.position.copy(niveau.depart);
-lune.position.y = 0.5;                // posée sur le sol
-scene.add(lune);
+// ==================== LE JOUEUR ====================
+const joueur = creerJoueur(niveau);
+scene.add(joueur.objet);
 
 // ==================== CAMÉRA : VUE DU DESSUS ====================
 // Place la caméra assez haut pour voir toute la carte.
@@ -49,11 +48,20 @@ function cadrerCarte() {
 }
 cadrerCarte();
 
+// ==================== CAMÉRA : 3e PERSONNE ====================
+const cameraSuivi = creerCameraSuivi(camera, joueur.objet, niveau.murs);
+
+// ==================== ÉTATS DU JEU ====================
+// 'intro' : vue du dessus pendant DUREE_INTRO secondes, puis 'jeu'.
+const DUREE_INTRO = 3;
+let etat = 'intro';
+let chrono = 0;
+
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  cadrerCarte();
+  if (etat === 'intro') cadrerCarte();
 });
 
 // ==================== BOUCLE ====================
@@ -61,7 +69,13 @@ lancerBoucle(renderer, {
   selecteur: document.querySelector('#fps'),
   affichage: document.querySelector('#fps-reel'),
   mettreAJour: (delta) => {
-    lune.rotation.y += 0.5 * delta;
+    chrono += delta;
+    if (etat === 'intro' && chrono >= DUREE_INTRO) etat = 'jeu';
+
+    if (etat === 'jeu') {
+      joueur.mettreAJour(delta);
+      cameraSuivi.mettreAJour(delta);   // la caméra glisse du dessus vers l'arrière de la lune
+    }
   },
   dessiner: () => renderer.render(scene, camera),
 });

@@ -59,6 +59,7 @@ export function construireNiveau(plan) {
   let depart = null;
   let sortie = null;
   const fantomes = [];
+  const murs = [];        // la liste des murs, pour que la caméra puisse les détecter
 
   // On parcourt la grille case par case.
   plan.forEach((texteLigne, ligne) => {
@@ -69,7 +70,10 @@ export function construireNiveau(plan) {
         const mur = new THREE.Mesh(formeMur, matiereMur);
         mur.position.copy(position);
         mur.position.y = HAUTEUR_MUR / 2;   // posé sur le sol (le centre est au milieu de la boîte)
+        mur.castShadow = true;              // projette une ombre
+        mur.receiveShadow = true;           // reçoit l'ombre des autres
         groupe.add(mur);
+        murs.push(mur);
       }
 
       if (lettre === 'L') depart = position;
@@ -90,6 +94,7 @@ export function construireNiveau(plan) {
         fantome.scale.setScalar(1.5);
         fantome.position.copy(position);
         fantome.position.y = 0.8;
+        fantome.traverse((piece) => { piece.castShadow = true; });   // chaque morceau projette une ombre
         groupe.add(fantome);
         fantomes.push(fantome);
       }
@@ -104,5 +109,5 @@ export function construireNiveau(plan) {
     return lettre === undefined || lettre === '#';   // hors de la carte = mur
   }
 
-  return { groupe, largeur, profondeur, depart, sortie, fantomes, estMur };
+  return { groupe, largeur, profondeur, depart, sortie, fantomes, murs, estMur };
 }

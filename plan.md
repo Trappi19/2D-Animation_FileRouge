@@ -5,7 +5,7 @@
 Jeu d'infiltration en 3D. Le joueur incarne **la lune** (le personnage déjà modélisé dans `main.js`) et doit traverser des niveaux plongés dans le noir, hantés par des **fantômes**.
 
 - **Au début de chaque niveau**, la scène est éclairée et vue **du dessus** pendant **3 secondes** : le joueur mémorise le plan (murs, sortie, fantômes).
-- **Ensuite, la lumière se coupe** et la caméra descend derrière la lune. Il ne reste qu'**une seule source de lumière : la lune**.
+- **Ensuite, la lumière se coupe** et la caméra descend derrière la lune (**vue à la 3ᵉ personne**). Il ne reste qu'**une seule source de lumière : la lune**.
 - **La lune peut s'allumer ou s'éteindre** (touche Espace) :
   - **allumée**, elle éclaire autour d'elle et on voit où on va, mais **les fantômes la voient** ;
   - **éteinte**, on avance presque à l'aveugle, mais **les fantômes ne la voient plus**.
@@ -18,7 +18,8 @@ Le jeu tourne autour de la 3D : lumière dynamique, ombres portées, déplacemen
 
 | Action | Touche |
 |---|---|
-| Se déplacer | ZQSD / flèches |
+| Avancer / reculer | Z / S (ou ↑ / ↓) |
+| Tourner | Q / D (ou ← / →) |
 | Allumer / éteindre la lune | Espace |
 | Recommencer le niveau | R |
 
@@ -80,13 +81,15 @@ export const niveau1 = [
 
 1. **Intro** : `PerspectiveCamera` placée au-dessus du centre du niveau et qui regarde vers le bas. La hauteur est calculée pour que tout le niveau tienne dans l'écran.
 2. **Transition** : en environ 1 s, la caméra glisse (`position.lerp()`) vers sa place de jeu.
-3. **Jeu** : vue en plongée à 3/4 derrière la lune (environ 6 au-dessus, 5 en arrière), qui la suit avec un léger retard (`lerp` à chaque image).
+3. **Jeu** : **vue à la 3ᵉ personne**, derrière la lune (≈ 3,5 en arrière, 2,6 de haut), qui la suit avec un léger retard (`lerp` à chaque image).
+4. **Anti-mur** : un `THREE.Raycaster` part de la lune vers la caméra ; s'il touche un mur, la caméra est avancée juste devant ce mur (elle ne passe jamais à travers).
 
 Les `OrbitControls` ne servent pas dans le jeu (ils restent sur l'aperçu de l'accueil).
 
 ### 3.5 Déplacements et collisions
 
-- Le clavier est lu avec `keydown` / `keyup` et stocké dans un objet `touches`.
+- Le clavier est lu avec `keydown` / `keyup` (via `e.code`, qui marche en AZERTY comme en QWERTY) et stocké dans un objet `touches`.
+- Contrôles « 3ᵉ personne » : Q/D font tourner la lune, Z/S la font avancer dans la direction où elle regarde (`-sin(angle), -cos(angle)`). La lune roule en avançant.
 - Le déplacement de chaque image vaut `vitesse × delta`, avec `delta` donné par `THREE.Clock` (même vitesse quel que soit le nombre d'images par seconde).
 - **Collisions avec les murs** : on teste la case de la grille visée, en X puis en Z séparément, pour que la lune glisse le long des murs. Pas besoin de moteur physique.
 - **Collision avec un fantôme** : la distance entre la lune et le fantôme est inférieure à la somme de leurs rayons, et c'est perdu.

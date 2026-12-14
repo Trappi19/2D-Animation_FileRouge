@@ -14,7 +14,7 @@
     <header class="barre">
       <a class="logo" href="#">Comète</a>
       <nav class="barre__liens">
-        <a href="#jeu">Le jeu</a>
+        <a href="#jouer">Le jeu</a>
         <a href="#regles">Les règles</a>
         <a href="#apercu">L'aperçu</a>
       </nav>
@@ -46,7 +46,7 @@
           <p class="surtitre entree" style="--i: 0">Jeu d'arcade en 3D</p>
           <h1 class="titre entree" style="--i: 1">Comète</h1>
           <p class="pitch entree" style="--i: 2">Pilote une comète, attrape les étoiles, évite les astéroïdes.</p>
-          <a class="bouton entree" href="#jeu" style="--i: 3">Jouer</a>
+          <a class="bouton entree" href="#jouer" style="--i: 3">Jouer</a>
         </div>
 
         <!-- La mascotte, dessinée en CSS. Tu la remplaces par la tienne à l'étape 8. -->
@@ -134,21 +134,21 @@
       </section>
 
       <!-- Jour 2, TP 1 puis TP 3 : un cube en CSS, puis une vraie scène 3D -->
-      <section class="section" id="apercu">
+      <!-- <section class="section" id="apercu">
         <h2 class="section__titre">L'aperçu</h2>
         <p class="section__intro">Le jeu arrive bientôt. En attendant, voici sa première forme en 3D.</p>
 
         <div class="vitrine">
           <canvas id="scene" aria-label="Un cube en 3D qui tourne"></canvas>
           
-          <!-- <div class="cube">
-            <div class="cube__face cube__face--avant">avant</div>
-            <div class="cube__face cube__face--arriere">arrière</div>
-            <div class="cube__face cube__face--droite">droite</div>
-            <div class="cube__face cube__face--gauche">gauche</div>
-            <div class="cube__face cube__face--haut">haut</div>
-            <div class="cube__face cube__face--bas">bas</div>
-          </div> -->
+        </div>
+      </section> -->
+      <section class="section" id="jouer">
+        <h2 class="section__titre">À toi de jouer</h2>
+        <p class="section__intro">Flèche gauche et flèche droite pour changer de couloir.</p>
+
+        <div class="vitrine vitrine--jeu">
+          <canvas id="scene" aria-label="Le jeu"></canvas>
         </div>
       </section>
     </main>

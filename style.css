@@ -442,3 +442,15 @@
     animation-range: entry 0% cover 30%;
   }
 }
+
+
+
+
+
+
+
+
+
+.vitrine--jeu {
+  height: min(70vh, 560px);
+}

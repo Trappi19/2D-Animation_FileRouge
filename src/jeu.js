@@ -111,6 +111,15 @@ const infoRecord = document.querySelector('#info-record');
 const infoEstime = document.querySelector('#info-estime');
 const boutonEffacer = document.querySelector('#effacer-record');
 
+// Sur mobile, le panneau du record est caché : le bouton 🏆 l'ouvre ou le ferme.
+const panneauRecord = document.querySelector('#record');
+const boutonRecord = document.querySelector('#bouton-record');
+boutonRecord.addEventListener('click', () => {
+  const ouvert = panneauRecord.classList.toggle('ouvert');   // toggle renvoie true si la classe est maintenant là
+  boutonRecord.setAttribute('aria-expanded', ouvert);        // pour les lecteurs d'écran (et le style du bouton)
+  boutonRecord.blur();
+});
+
 function lireRecord() {
   try {
     return JSON.parse(localStorage.getItem(CLE_RECORD));   // null s'il n'y a rien

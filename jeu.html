@@ -92,19 +92,23 @@
       #effacer-record:hover { color: #eceefa; border-color: #eceefa; }
 
       /* ---------- Contrôles tactiles (cachés par défaut) ---------- */
-      #tactile, #bouton-pause, #tourne-telephone { display: none; }
+      #tactile, #boutons-haut, #tourne-telephone { display: none; }
 
-      .croix {
+      /* Pouce gauche : avancer / reculer. Pouce droit : tourner (+ la lumière juste au-dessus).
+         Les deux mains sont séparées : on peut avancer et tourner en même temps facilement. */
+      .groupe-gauche {
         position: fixed; left: 16px; bottom: 16px;
-        display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 4px;
+        display: flex; flex-direction: column; gap: 8px;
       }
-      .haut   { grid-area: 1 / 2; }
-      .gauche { grid-area: 2 / 1; }
-      .droite { grid-area: 2 / 3; }
-      .bas    { grid-area: 3 / 2; }
-      .lumiere { position: fixed; right: 24px; bottom: 24px; width: 84px; height: 84px; border-radius: 50%; font-size: 34px; }
+      .groupe-droite {
+        position: fixed; right: 16px; bottom: 16px;
+        display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+      }
+      .ligne { display: flex; gap: 8px; }
+      .tactile-bouton { width: 64px; height: 64px; }
+      .lumiere { font-size: 28px; }
 
-      .tactile-bouton, #bouton-pause {
+      .tactile-bouton, #boutons-haut button {
         border: 1px solid #ffffff55; border-radius: 12px;
         background: #ffffff22; color: #eceefa; font-size: 22px;
         touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -112,20 +116,31 @@
       .lumiere { border-radius: 50%; }
       .tactile-bouton.appuye { background: #11c0c088; }   /* retour visuel quand le doigt est posé */
 
-      #bouton-pause {
-        position: fixed; top: 8px; left: 50%; translate: -50% 0;
-        width: 44px; height: 44px; border-radius: 50%; place-content: center; font-size: 18px;
+      /* Pause et trophée, en haut au centre */
+      #boutons-haut {
+        position: fixed; top: 8px; left: 50%; translate: -50% 0; z-index: 3;   /* aussi sur les écrans titre et fin */
+        gap: 8px;
       }
+      #boutons-haut button {
+        width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; font-size: 18px;
+      }
+      #bouton-record[aria-expanded="true"] { background: #11c0c088; }   /* panneau ouvert */
 
       /* Mode tactile : écran tactile, ou écran de moins de 450 px dans un sens ou dans l'autre.
          ⚠️ Même condition que requeteTactile dans src/accessibilite.js. */
       @media (pointer: coarse), (max-width: 449px), (max-height: 449px) {
         #tactile { display: block; }
-        #bouton-pause { display: grid; }
+        #boutons-haut { display: flex; }
         .clavier-seul { display: none; }                     /* les consignes clavier ne servent à rien */
         #fps-boite { font-size: 11px; }
         #infos { font-size: 12px; }
-        #record { top: 40px; bottom: auto; font-size: 11px; padding: 4px 8px; }   /* libère le bas pour la croix */
+        /* Le record ne s'affiche plus en permanence (il gênait) : il s'ouvre avec le bouton 🏆. */
+        #record {
+          display: none; z-index: 3;
+          top: 60px; bottom: auto; left: 50%; translate: -50% 0;
+          width: max-content; max-width: calc(100vw - 32px); font-size: 12px;
+        }
+        #record.ouvert { display: block; }
       }
 
       /* Téléphone en portrait : on demande de le tourner (le jeu est bien plus jouable en paysage). */
@@ -159,15 +174,22 @@
     <!-- Contrôles tactiles : affichés seulement en mode tactile (voir le CSS).
          data-touche = la touche du clavier que le bouton remplace. -->
     <div id="tactile">
-      <div class="croix">
-        <button class="tactile-bouton haut" data-touche="KeyW" type="button" aria-label="Avancer">▲</button>
-        <button class="tactile-bouton gauche" data-touche="KeyA" type="button" aria-label="Tourner à gauche">◀</button>
-        <button class="tactile-bouton droite" data-touche="KeyD" type="button" aria-label="Tourner à droite">▶</button>
-        <button class="tactile-bouton bas" data-touche="KeyS" type="button" aria-label="Reculer">▼</button>
+      <div class="groupe-gauche">
+        <button class="tactile-bouton" data-touche="KeyW" type="button" aria-label="Avancer">▲</button>
+        <button class="tactile-bouton" data-touche="KeyS" type="button" aria-label="Reculer">▼</button>
       </div>
-      <button class="tactile-bouton lumiere" data-touche="Space" type="button" aria-label="Allumer ou éteindre">💡</button>
+      <div class="groupe-droite">
+        <button class="tactile-bouton lumiere" data-touche="Space" type="button" aria-label="Allumer ou éteindre">💡</button>
+        <div class="ligne">
+          <button class="tactile-bouton" data-touche="KeyA" type="button" aria-label="Tourner à gauche">◀</button>
+          <button class="tactile-bouton" data-touche="KeyD" type="button" aria-label="Tourner à droite">▶</button>
+        </div>
+      </div>
     </div>
-    <button id="bouton-pause" type="button" aria-label="Pause">⏸</button>
+    <div id="boutons-haut">
+      <button id="bouton-pause" type="button" aria-label="Pause">⏸</button>
+      <button id="bouton-record" type="button" aria-label="Voir le record" aria-expanded="false" aria-controls="record">🏆</button>
+    </div>
 
     <div id="tourne-telephone">
       <p>📱↻</p>

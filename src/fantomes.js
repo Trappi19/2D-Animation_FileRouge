@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mouvementReduit } from './accessibilite.js';
 
 const VITESSE_RONDE = 1.5;      // unités par seconde quand il se promène
 const VITESSE_CHASSE = 3.2;     // un peu moins vite que la lune (4) : on peut lui échapper
@@ -153,7 +154,9 @@ export function creerFantomes(niveau, joueur) {
       }
 
       // 6. Il flotte de haut en bas.
-      f.objet.position.y = HAUTEUR_VOL + Math.sin(temps / 1000 * 3 + f.phase) * 0.1;
+      //    (pas de flottement en « animations réduites »)
+      const flottement = mouvementReduit ? 0 : Math.sin(temps / 1000 * 3 + f.phase) * 0.1;
+      f.objet.position.y = HAUTEUR_VOL + flottement;
     }
   }
 

@@ -5,6 +5,7 @@ import { construireNiveau, HAUTEUR_MUR } from './niveau.js';
 import { creerJoueur } from './joueur.js';
 import { creerCameraSuivi } from './camera.js';
 import { creerFantomes } from './fantomes.js';
+import { mouvementReduit, consigne } from './accessibilite.js';
 
 const canvas = document.querySelector('#jeu');
 
@@ -201,7 +202,7 @@ function perdre() {
   if (vies > 0) {
     etat = 'perdu';
     sauverSiRecord();
-    afficherMessage('Attrapé !', `−1 vie, −${MALUS_ATTRAPE} points\nAppuie sur Entrée pour recommencer`);
+    afficherMessage('Attrapé !', `−1 vie, −${MALUS_ATTRAPE} points\n${consigne('Appuie sur Entrée', "Touche l'écran")} pour recommencer`);
   } else {
     terminer(false);   // plus de vie : fin de la partie
   }
@@ -217,7 +218,7 @@ function gagner() {
   if (indexNiveau + 1 < niveaux.length) {
     etat = 'gagne';
     sauverSiRecord();
-    afficherMessage('Niveau réussi !', `+${POINTS_NIVEAU} points\nAppuie sur Entrée pour continuer`);
+    afficherMessage('Niveau réussi !', `+${POINTS_NIVEAU} points\n${consigne('Appuie sur Entrée', "Touche l'écran")} pour continuer`);
   } else {
     terminer(true);    // dernier niveau réussi : fin de la partie
   }
@@ -275,9 +276,28 @@ addEventListener('keydown', (e) => {
 function basculerPause() {
   if (etat !== 'jeu') return;
   enPause = !enPause;
-  if (enPause) afficherMessage('Pause', 'Appuie sur P pour reprendre');
+  if (enPause) afficherMessage('Pause', consigne('Appuie sur P pour reprendre', 'Touche ⏸ pour reprendre'));
   else cacherMessage();
 }
+
+// ---------- Sur mobile ----------
+// Le bouton ⏸ remplace la touche P.
+const boutonPause = document.querySelector('#bouton-pause');
+boutonPause.addEventListener('click', () => {
+  basculerPause();
+  boutonPause.blur();
+});
+
+// Toucher l'écran remplace Entrée pour « recommencer » et « continuer ».
+canvas.addEventListener('pointerdown', () => {
+  if (etat === 'perdu') chargerNiveau(indexNiveau);
+  else if (etat === 'gagne') chargerNiveau(indexNiveau + 1);
+});
+
+// Téléphone tourné en portrait pendant la partie → pause automatique (le message « Tourne ton téléphone » s'affiche).
+matchMedia('(pointer: coarse) and (orientation: portrait)').addEventListener('change', (e) => {
+  if (e.matches && !enPause) basculerPause();
+});
 
 addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' || e.code === 'Escape') basculerPause();
@@ -320,8 +340,7 @@ const boutonJouer = document.querySelector('#bouton-jouer');
 const caseAnimerFond = document.querySelector('#animer-fond');
 
 // ---------- Le fond du menu : la caméra tourne lentement autour de la lune, de nuit ----------
-// Respecte le réglage système « réduire les animations » : le fond est figé par défaut.
-const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Respecte le réglage système « réduire les animations » (mouvementReduit) : le fond est figé par défaut.
 const VITESSE_ORBITE = 0.15;   // radians par seconde (≈ un tour en 40 s)
 let angleMenu = 0;
 
@@ -381,7 +400,8 @@ lancerBoucle(renderer, {
     chrono += delta;
 
     // La sortie pulse pour qu'on la repère dans le noir.
-    niveau.portail.material.emissiveIntensity = 0.6 + Math.sin(temps / 300) * 0.4;
+    // (en « animations réduites », elle brille sans clignoter)
+    niveau.portail.material.emissiveIntensity = mouvementReduit ? 0.8 : 0.6 + Math.sin(temps / 300) * 0.4;
 
     if (etat === 'intro' && chrono >= DUREE_INTRO) {
       etat = 'jeu';

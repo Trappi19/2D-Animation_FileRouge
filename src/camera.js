@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mouvementReduit } from './accessibilite.js';
 
 const DISTANCE = 3.5;   // en arrière de la lune
 const HAUTEUR = 2.6;    // au-dessus du sol (plus haut que les murs)
@@ -10,6 +11,7 @@ export function creerCameraSuivi(camera, joueur, murs) {
   const cible = new THREE.Vector3();         // où la caméra VEUT aller
   const visee = new THREE.Vector3();         // le point qu'elle VEUT regarder
   const viseeActuelle = new THREE.Vector3(); // le point qu'elle regarde VRAIMENT
+  let premiereImage = true;                  // pour couper la transition en « animations réduites »
   const rayon = new THREE.Raycaster();       // le « laser » pour détecter les murs
   const direction = new THREE.Vector3();
 
@@ -25,7 +27,10 @@ export function creerCameraSuivi(camera, joueur, murs) {
 
     // 2. On s'en rapproche en douceur. lerp = parcourir une fraction t du chemin restant.
     //    Avec t = 1 - e^(-DOUCEUR × delta), le résultat est le même quel que soit le nombre de FPS.
-    const t = 1 - Math.exp(-DOUCEUR * delta);
+    //    En « animations réduites », pas de grand glissement depuis la vue du dessus :
+    //    à la première image, la caméra se place directement derrière la lune (t = 1).
+    const t = (mouvementReduit && premiereImage) ? 1 : 1 - Math.exp(-DOUCEUR * delta);
+    premiereImage = false;
     camera.position.lerp(cible, t);
     viseeActuelle.lerp(visee, t);
 

@@ -333,38 +333,6 @@
   }
 }
 
-
-/* ==================== ANIMATIONS RÉDUITES ==================== */
-/* Respecte le réglage système « réduire les animations ». */
-
-@media (prefers-reduced-motion: reduce) {
-  /* Les boucles s'arrêtent. */
-  .etoile,
-  .planete,
-  .filante,
-  #moon,
-  #moon::before,
-  #moon::after,
-  .ombre,
-  .bouton::after,
-  .picto--lumiere {
-    animation: none;
-  }
-
-  /* Les entrées deviennent un simple fondu. */
-  .entree,
-  .barre {
-    animation-name: apparait;
-  }
-
-  /* Pas de mouvement au survol. */
-  .bouton,
-  #moon,
-  .carte__interieur {
-    transition: none;
-  }
-}
-
 /* Aperçu gameplay */
 .vitrine__jeu {
   position: absolute;
@@ -429,4 +397,48 @@
     radial-gradient(circle, #ff2020 55%, transparent 62%) 72% 32% / 13px 13px no-repeat,
     #ffffff;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 83% 88%, 67% 100%, 50% 88%, 33% 100%, 17% 88%, 0 100%);
+}
+
+
+/* ==================== ANIMATIONS RÉDUITES ==================== */
+/* Respecte le réglage système « réduire les animations ».
+   Ce bloc doit rester À LA FIN du fichier pour passer après toutes les autres règles. */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Les boucles s'arrêtent. */
+  .etoile,
+  .planete,
+  .filante,
+  #moon,
+  #moon::before,
+  #moon::after,
+  .ombre,
+  .bouton::after,
+  .picto--lumiere {
+    animation: none;
+  }
+
+  /* Les entrées (et les étapes des règles au défilement) deviennent un simple fondu. */
+  .entree,
+  .barre,
+  .etape {
+    animation-name: apparait;
+  }
+
+  /* Pas de mouvement au survol. */
+  .bouton,
+  #moon,
+  .carte__interieur,
+  .barre__liens a::after,
+  .vitrine__agrandir {
+    transition: none;
+  }
+
+  .bouton:hover,
+  #moon:hover,
+  .vitrine__agrandir:hover,
+  .vitrine__agrandir:focus-visible {
+    translate: none;
+    scale: none;
+  }
 }

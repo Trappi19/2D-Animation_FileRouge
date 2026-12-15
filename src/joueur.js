@@ -16,13 +16,41 @@ const VITESSE_BASCULE = 10;     // vitesse d'allumage / extinction
 // On note quelles touches sont enfoncées. e.code = touche PHYSIQUE :
 // 'KeyW' est la touche Z sur un clavier AZERTY (et W en QWERTY) → ça marche partout.
 const touches = {};
+// Espace (ou 💡) est une touche « à bascule » : on retient l'appui jusqu'à la prochaine image,
+// pour ne jamais le rater, même si le doigt est relevé très vite.
+let demandeBascule = false;
 const touchesDuJeu = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
 
 addEventListener('keydown', (e) => {
   touches[e.code] = true;
+  if (e.code === 'Space' && !e.repeat) demandeBascule = true;   // repeat = touche maintenue enfoncée
   if (touchesDuJeu.includes(e.code)) e.preventDefault();   // empêche la page de défiler
 });
 addEventListener('keyup', (e) => { touches[e.code] = false; });
+
+// ==================== BOUTONS TACTILES ====================
+// Chaque bouton qui a un attribut data-touche (ex. data-touche="KeyW") fait EXACTEMENT comme la touche :
+// doigt posé → touches.KeyW = true, doigt levé → false. Le reste du code ne voit pas la différence.
+// Les « pointer events » marchent avec le doigt ET la souris, et gèrent plusieurs doigts à la fois.
+for (const bouton of document.querySelectorAll('[data-touche]')) {
+  const code = bouton.dataset.touche;
+
+  bouton.addEventListener('pointerdown', (e) => {
+    e.preventDefault();                                     // pas de zoom / sélection de texte
+    try { bouton.setPointerCapture(e.pointerId); } catch {} // garde le doigt même s'il glisse un peu
+    touches[code] = true;
+    if (code === 'Space') demandeBascule = true;
+    bouton.classList.add('appuye');
+  });
+
+  const relacher = () => {
+    touches[code] = false;
+    bouton.classList.remove('appuye');
+  };
+  bouton.addEventListener('pointerup', relacher);
+  bouton.addEventListener('pointercancel', relacher);       // ex. appel entrant, geste système
+  bouton.addEventListener('lostpointercapture', relacher);
+}
 
 // ==================== LE JOUEUR ====================
 export function creerJoueur(niveau) {
@@ -49,7 +77,7 @@ export function creerJoueur(niveau) {
   for (const matiere of matieresLune) matiere.emissive.set('#cfe0ff');
 
   let allumee = true;
-  let espaceAvant = false;   // l'état de la touche Espace à l'image précédente
+  demandeBascule = false;    // un appui fait avant ce niveau ne compte pas
 
   // Orientation de départ : la première direction sans mur (haut, droite, bas, gauche).
   for (const angle of [0, -Math.PI / 2, Math.PI, Math.PI / 2]) {
@@ -74,8 +102,10 @@ export function creerJoueur(niveau) {
   function mettreAJour(delta) {
     // ---------- Allumer / éteindre avec Espace ----------
     // On bascule seulement au MOMENT où la touche est enfoncée (pas tant qu'elle reste enfoncée).
-    if (touches.Space && !espaceAvant) allumee = !allumee;
-    espaceAvant = !!touches.Space;
+    if (demandeBascule) {
+      allumee = !allumee;
+      demandeBascule = false;
+    }
 
     // On va en douceur vers l'intensité voulue (même technique que la caméra).
     const t = 1 - Math.exp(-VITESSE_BASCULE * delta);

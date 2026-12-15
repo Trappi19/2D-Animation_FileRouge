@@ -35,7 +35,42 @@
         margin: 0; font-size: clamp(2rem, 8vw, 4rem);
         text-shadow: 0 0 20px #11c0c0;            /* un halo, comme la sortie */
       }
-      #message p { margin: 0; font-size: 1.2rem; color: #a9aed0; }
+      #message p { margin: 0; font-size: 1.2rem; line-height: 1.6; color: #a9aed0; white-space: pre-line; }   /* pre-line : les \n font un retour à la ligne */
+
+      /* ---------- L'écran titre (avant la première partie) ---------- */
+      #ecran-titre {
+        position: fixed; inset: 0; z-index: 1;    /* par-dessus tout le reste */
+        display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center;
+        background: radial-gradient(circle, #270d30, #000000 70%);   /* cache la carte derrière */
+        transition: opacity 0.5s;
+      }
+      #ecran-titre.cache { opacity: 0; pointer-events: none; }
+      #ecran-titre h1 {
+        margin: 0; font-size: clamp(3rem, 12vw, 6rem);
+        text-shadow: 0 0 30px #cfe0ff;            /* la lune qui brille */
+      }
+      #ecran-titre p { margin: 0; color: #a9aed0; }
+      #bouton-jouer {
+        padding: 14px 40px; border: 0; border-radius: 999px;
+        background: #11c0c0; color: #270d30;
+        font: 700 1.3rem system-ui, sans-serif; cursor: pointer;
+        transition: scale 0.2s;
+      }
+      #bouton-jouer:hover,
+      #bouton-jouer:focus-visible { scale: 1.08; }
+
+      /* ---------- Le record, en bas à gauche ---------- */
+      #record {
+        position: fixed; bottom: 12px; left: 12px; z-index: 2;   /* visible aussi sur l'écran titre */
+        padding: 8px 12px; border-radius: 10px;
+        background: #000000aa; font-size: 13px; line-height: 1.6;
+      }
+      #info-estime { color: #a9aed0; }
+      #effacer-record {
+        margin-top: 4px; padding: 2px 10px; border: 1px solid #eceefa55; border-radius: 999px;
+        background: none; color: #a9aed0; font: inherit; font-size: 12px; cursor: pointer;
+      }
+      #effacer-record:hover { color: #eceefa; border-color: #eceefa; }
     </style>
   </head>
   <body>
@@ -52,8 +87,21 @@
     </label>
 
     <div id="infos">
-      <strong id="info-niveau">Niveau 1</strong><br />
+      <strong id="info-niveau">Niveau 1</strong> · <span id="info-vies"></span> · <strong id="info-score">Score : 0</strong><br />
       <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> bouger · <kbd>Espace</kbd> lumière · <kbd>P</kbd> pause
+    </div>
+
+    <div id="ecran-titre">
+      <h1>Éclipse</h1>
+      <p>Tu es la lune. Brille pour trouver la sortie… mais les fantômes te verront.</p>
+      <button id="bouton-jouer" type="button">▶ Jouer</button>
+      <p>ou appuie sur Entrée</p>
+    </div>
+
+    <div id="record">
+      <div id="info-record">🏆 Pas encore de record</div>
+      <div id="info-estime"></div>
+      <button id="effacer-record" type="button">Effacer le record</button>
     </div>
 
     <div id="message">

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Voyage Galactic</title>
-    <!-- base.css pose la mise en page. style.css est à toi : couleurs et animations. -->
+    <title>Éclipse</title>
+    <!-- base.css pose la mise en page. style.css : couleurs et animations. -->
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -12,11 +12,11 @@
     <div class="progression" aria-hidden="true"></div>
 
     <header class="barre">
-      <a class="logo" href="#">Comète</a>
+      <a class="logo" href="#">Éclipse</a>
       <nav class="barre__liens">
-        <a href="#jouer">Le jeu</a>
+        <a href="#jeu">Le jeu</a>
         <a href="#regles">Les règles</a>
-        <a href="#apercu">L'aperçu</a>
+        <a href="#jouer">Jouer</a>
       </nav>
     </header>
 
@@ -43,37 +43,36 @@
         </div>
 
         <div class="hero__texte">
-          <p class="surtitre entree" style="--i: 0">Jeu d'arcade en 3D</p>
-          <h1 class="titre entree" style="--i: 1">Comète</h1>
-          <p class="pitch entree" style="--i: 2">Pilote une comète, attrape les étoiles, évite les astéroïdes.</p>
+          <p class="surtitre entree" style="--i: 0">Jeu d'infiltration en 3D</p>
+          <h1 class="titre entree" style="--i: 1">Éclipse</h1>
+          <p class="pitch entree" style="--i: 2">Tu es la lune. Brille pour trouver la sortie… mais les fantômes te verront.</p>
           <a class="bouton entree" href="#jouer" style="--i: 3">Jouer</a>
         </div>
 
-        <!-- La mascotte, dessinée en CSS. Tu la remplaces par la tienne à l'étape 8. -->
+        <!-- La mascotte, dessinée en CSS : la lune et ses deux fantômes. -->
         <div class="hero__mascotte" aria-hidden="true">
           <div id="moon"></div>
           <span class="ombre"></span>
         </div>
       </section>
-   
-      
-      <!-- Jour 2, TP 1 : trois cartes qui se retournent -->
+
+      <!-- Trois cartes qui se retournent au survol ou au clavier -->
       <section class="section" id="jeu">
         <h2 class="section__titre">Le jeu</h2>
-        <p class="section__intro">Trois choses à savoir avant de décoller. Survole une carte, ou sélectionne-la au clavier.</p>
+        <p class="section__intro">Trois choses à savoir avant la tombée de la nuit. Survole une carte, ou sélectionne-la au clavier.</p>
 
         <div class="cartes">
           <!-- tabindex="0" rend la carte atteignable avec la touche Tab et au doigt. -->
           <article class="carte" tabindex="0">
             <div class="carte__interieur">
               <div class="carte__face">
-                <span class="picto picto--etoile" aria-hidden="true"></span>
-                <h3>Attrape</h3>
-                <p>les étoiles</p>
+                <span class="picto picto--plan" aria-hidden="true"></span>
+                <h3>Mémorise</h3>
+                <p>le plan</p>
               </div>
               <div class="carte__dos">
-                <h3>+1 point</h3>
-                <p>Chaque étoile attrapée rapporte un point. Dix à la suite doublent ton score.</p>
+                <h3>3 secondes</h3>
+                <p>Au début de chaque niveau, la carte est éclairée et vue du dessus. Ensuite, c'est le noir total.</p>
               </div>
             </div>
           </article>
@@ -81,13 +80,13 @@
           <article class="carte" tabindex="0">
             <div class="carte__interieur">
               <div class="carte__face">
-                <span class="picto picto--asteroide" aria-hidden="true"></span>
-                <h3>Évite</h3>
-                <p>les astéroïdes</p>
+                <span class="picto picto--lumiere" aria-hidden="true"></span>
+                <h3>Brille</h3>
+                <p>ou cache-toi</p>
               </div>
               <div class="carte__dos">
-                <h3>Trois vies</h3>
-                <p>Un choc te coûte une vie. À la troisième, la partie s'arrête.</p>
+                <h3>Espace</h3>
+                <p>Allumée, tu vois ton chemin… mais les fantômes te voient. Éteinte, tu deviens invisible, et aveugle.</p>
               </div>
             </div>
           </article>
@@ -95,71 +94,60 @@
           <article class="carte" tabindex="0">
             <div class="carte__interieur">
               <div class="carte__face">
-                <span class="picto picto--touches" aria-hidden="true"></span>
-                <h3>Dirige</h3>
-                <p>ta comète</p>
+                <span class="picto picto--fantome" aria-hidden="true"></span>
+                <h3>Fuis</h3>
+                <p>les fantômes</p>
               </div>
               <div class="carte__dos">
-                <h3>Les flèches</h3>
-                <p>Gauche et droite pour changer de couloir, espace pour accélérer.</p>
+                <h3>Yeux rouges</h3>
+                <p>Un fantôme qui te voit te poursuit. Éteins-toi pour le semer : il finira par abandonner.</p>
               </div>
             </div>
           </article>
         </div>
       </section>
 
-      <!-- Jour 2, TP 2 : des étapes qui apparaissent au défilement -->
+      <!-- Des étapes qui apparaissent au défilement -->
       <section class="section" id="regles">
         <h2 class="section__titre">Les règles</h2>
-        <p class="section__intro">Une partie dure deux minutes. Voici comment elle se déroule.</p>
+        <p class="section__intro">Trois niveaux, de plus en plus grands et de plus en plus hantés. Voici comment se déroule chacun d'eux.</p>
 
         <ol class="etapes">
           <li class="etape">
-            <h3>Le décollage</h3>
-            <p>La comète part doucement. Tu as dix secondes pour prendre les commandes en main.</p>
+            <h3>Le plan</h3>
+            <p>La carte s'affiche vue du dessus pendant trois secondes. Repère la sortie et les fantômes.</p>
           </li>
           <li class="etape">
-            <h3>La ceinture d'astéroïdes</h3>
-            <p>Les obstacles arrivent, de plus en plus vite. Les étoiles se cachent entre eux.</p>
+            <h3>La nuit tombe</h3>
+            <p>Les lumières s'éteignent et la caméra descend derrière toi. Tu es la seule source de lumière.</p>
           </li>
           <li class="etape">
-            <h3>La pluie d'étoiles</h3>
-            <p>Pendant vingt secondes, chaque étoile compte double.</p>
+            <h3>Le cache-cache</h3>
+            <p>Allume-toi pour trouver ton chemin, éteins-toi quand un fantôme approche. S'il te touche, tu recommences le niveau.</p>
           </li>
           <li class="etape">
-            <h3>L'arrivée</h3>
-            <p>Ton score s'affiche. Tu peux rejouer pour le battre.</p>
+            <h3>La sortie</h3>
+            <p>Rejoins le disque lumineux qui pulse dans le noir pour passer au niveau suivant.</p>
           </li>
         </ol>
       </section>
 
-      <!-- Jour 2, TP 1 puis TP 3 : un cube en CSS, puis une vraie scène 3D -->
-      <!-- <section class="section" id="apercu">
-        <h2 class="section__titre">L'aperçu</h2>
-        <p class="section__intro">Le jeu arrive bientôt. En attendant, voici sa première forme en 3D.</p>
-
-        <div class="vitrine">
-          <canvas id="scene" aria-label="Un cube en 3D qui tourne"></canvas>
-          
-        </div>
-      </section> -->
+      <!-- Le jeu, intégré directement dans la page -->
       <section class="section" id="jouer">
         <h2 class="section__titre">À toi de jouer</h2>
-        <p class="section__intro">Flèche gauche et flèche droite pour changer de couloir.</p>
+        <p class="section__intro">Clique dans le jeu pour le contrôler. Z Q S D pour bouger, Espace pour la lumière, P pour la pause.</p>
 
         <div class="vitrine vitrine--jeu">
           <a class="vitrine__agrandir" href="jeu.html" target="_blank" rel="noopener">
             ⛶ Ouvrir en grand
           </a>
-           <iframe class="vitrine__jeu" src="jeu.html" title="Éclipse, le jeu"></iframe>
+          <iframe class="vitrine__jeu" src="jeu.html" title="Éclipse, le jeu"></iframe>
         </div>
       </section>
     </main>
 
     <footer class="pied">
-      <p>Comète, un projet du module INFET15.</p>
+      <p>Éclipse, un projet du module INFET15, par Sevan Quesnot.</p>
     </footer>
-
-    <script type="module" src="./main.js"></script>
   </body>
 </html>

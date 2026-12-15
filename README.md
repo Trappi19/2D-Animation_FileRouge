@@ -39,6 +39,20 @@ Chaque fantôme a sa petite intelligence :
 
 ---
 
+## 🏠 La page d'accueil
+
+![Page d'accueil : le titre Éclipse et la mascotte lune entourée de deux fantômes](docs/images/accueil.png)
+
+Toute en **HTML / CSS** :
+
+- un **hero animé** : étoiles qui scintillent, étoiles filantes, planète qui dérive, et la mascotte (la lune et ses deux fantômes) **dessinée uniquement en CSS** ;
+- des **cartes qui se retournent** en 3D au survol ou au clavier ;
+- des **règles qui apparaissent au défilement** (`animation-timeline: view()`) et une barre de progression liée au scroll ;
+- le **jeu jouable directement dans la page**, avec un bouton pour l'ouvrir en grand ;
+- une version calme pour les personnes qui ont activé « réduire les animations » (`prefers-reduced-motion`).
+
+---
+
 ## ⌨️ Commandes
 
 | Touche | Action |

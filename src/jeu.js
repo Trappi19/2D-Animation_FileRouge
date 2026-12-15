@@ -48,20 +48,117 @@ function cacherMessage() {
 }
 
 // ==================== ÉTAT DE LA PARTIE ====================
-// etat : 'intro' → 'jeu' → 'perdu' | 'gagne' | 'fin' (dernier niveau réussi)
+// etat : 'titre' → 'intro' → 'jeu' → 'perdu' | 'gagne' | 'fin' (dernier niveau réussi) | 'gameover' (plus de vie)
 const DUREE_INTRO = 3;
 const DISTANCE_SORTIE = 0.9;   // à quelle distance du centre de la sortie on a gagné
+
+// ---------- Score et vies ----------
+const VIES_DEPART = 5;
+const POINTS_NIVEAU = 15;      // gagnés à chaque niveau réussi
+const MALUS_ATTRAPE = 5;       // perdus à chaque fois qu'un fantôme t'attrape
+const BONUS_PAR_VIE = 10;      // à la fin du jeu, pour chaque vie restante
 
 let etat = 'intro';
 let chrono = 0;
 let indexNiveau = 0;
 let enPause = false;
+let vies = VIES_DEPART;
+let score = 0;
+let recordBattu = false;   // cette partie a-t-elle battu le record ?
 
 // Ce qui change à chaque niveau (on les recrée à chaque chargement).
 let niveau;
 let joueur;
 let fantomes;
 let cameraSuivi;
+
+// ==================== SCORE ET VIES ====================
+const infoVies = document.querySelector('#info-vies');
+const infoScore = document.querySelector('#info-score');
+
+const coeurs = (n) => '❤️'.repeat(n) + '🖤'.repeat(VIES_DEPART - n);
+
+// Met à jour l'affichage en haut à droite : ❤️ pour les vies restantes, 🖤 pour les vies perdues.
+function afficherScore() {
+  infoVies.textContent = coeurs(vies);
+  infoScore.textContent = `Score : ${score}`;
+  afficherRecord();
+}
+
+// Le score qu'on aurait en allant au bout du jeu SANS se faire attraper à nouveau :
+// score actuel + 15 par niveau restant + 10 par vie restante.
+function totalEstime() {
+  if (etat === 'fin' || etat === 'gameover') return score;   // partie terminée : c'est le score final
+  const niveauxReussis = indexNiveau + (etat === 'gagne' ? 1 : 0);
+  return score + (niveaux.length - niveauxReussis) * POINTS_NIVEAU + vies * BONUS_PAR_VIE;
+}
+
+// Une partie complète : 5 vies, 0 point, niveau 1.
+function nouvellePartie() {
+  vies = VIES_DEPART;
+  score = 0;
+  recordBattu = false;
+  chargerNiveau(0);
+}
+
+// ==================== RECORD (stockage du navigateur) ====================
+// localStorage garde des données dans le navigateur, même après avoir fermé la page.
+// Il ne stocke que du texte : on transforme l'objet en texte avec JSON.stringify,
+// et on le retransforme en objet avec JSON.parse.
+const CLE_RECORD = 'eclipse-record';
+const infoRecord = document.querySelector('#info-record');
+const infoEstime = document.querySelector('#info-estime');
+const boutonEffacer = document.querySelector('#effacer-record');
+
+function lireRecord() {
+  try {
+    return JSON.parse(localStorage.getItem(CLE_RECORD));   // null s'il n'y a rien
+  } catch {
+    return null;   // stockage bloqué, ou texte abîmé
+  }
+}
+
+// Enregistre l'état de la partie s'il bat le record (plus de points, ou autant avec plus de vies).
+function sauverSiRecord() {
+  const actuel = {
+    score,
+    vies,
+    niveau: indexNiveau + 1,
+    totalEstime: totalEstime(),
+    termine: etat === 'fin',
+    date: new Date().toLocaleDateString('fr-FR'),
+  };
+  const record = lireRecord();
+  const meilleur = !record || actuel.score > record.score
+    || (actuel.score === record.score && actuel.vies > record.vies);
+
+  if (meilleur) {
+    try { localStorage.setItem(CLE_RECORD, JSON.stringify(actuel)); } catch {}
+    recordBattu = true;
+  }
+  afficherRecord();
+}
+
+// Affiche le record en bas à gauche (et l'estimation de la partie en cours).
+function afficherRecord() {
+  const r = lireRecord();
+  infoRecord.textContent = r
+    ? `🏆 Record : ${r.score} pts · ${coeurs(r.vies)} · niveau ${r.niveau}/${niveaux.length}`
+      + ` · total estimé ${r.totalEstime}${r.termine ? ' (jeu fini)' : ''} · ${r.date}`
+    : "🏆 Pas encore de record";
+  infoEstime.textContent = etat === 'titre' ? '' : `Partie en cours : total estimé ${totalEstime()}`;
+}
+
+// La ligne à afficher en fin de partie.
+function ligneRecord() {
+  return recordBattu ? '🏆 Nouveau record !' : `Record : ${lireRecord()?.score ?? 0} points`;
+}
+
+boutonEffacer.addEventListener('click', () => {
+  try { localStorage.removeItem(CLE_RECORD); } catch {}
+  boutonEffacer.blur();   // sinon Espace « recliquerait » sur le bouton
+  afficherRecord();
+});
 
 // ==================== CHARGER UN NIVEAU ====================
 // Sert au début, pour recommencer après une défaite, et pour passer au niveau suivant.
@@ -88,15 +185,33 @@ function chargerNiveau(index) {
   chrono = 0;
   enPause = false;
   infoNiveau.textContent = `Niveau ${index + 1} / ${niveaux.length}`;
+  afficherScore();
   afficherMessage(`Niveau ${index + 1}`, 'Mémorise le plan…');
 }
 
 // ==================== FIN DE NIVEAU ====================
 function perdre() {
-  etat = 'perdu';
   ambiance.color.set('#ff0000');
   ambiance.intensity = 1;
-  afficherMessage('Attrapé !', 'Appuie sur Entrée pour recommencer');
+
+  vies -= 1;
+  score -= MALUS_ATTRAPE;
+  afficherScore();
+
+  if (vies > 0) {
+    etat = 'perdu';
+    sauverSiRecord();
+    afficherMessage('Attrapé !', `−1 vie, −${MALUS_ATTRAPE} points\nAppuie sur Entrée pour recommencer`);
+  } else {
+    etat = 'gameover';
+    sauverSiRecord();
+    afficherMessage('Game over', [
+      `Tu es arrivé au niveau ${indexNiveau + 1} / ${niveaux.length}`,
+      `Score : ${score}`,
+      ligneRecord(),
+      'Appuie sur Entrée pour rejouer',
+    ].join('\n'));
+  }
 }
 
 function gagner() {
@@ -104,21 +219,35 @@ function gagner() {
   ambiance.intensity = AMBIANCE_JOUR;
   soleil.intensity = SOLEIL_JOUR;
 
+  score += POINTS_NIVEAU;
+
   if (indexNiveau + 1 < niveaux.length) {
     etat = 'gagne';
-    afficherMessage('Niveau réussi !', 'Appuie sur Entrée pour continuer');
+    sauverSiRecord();
+    afficherMessage('Niveau réussi !', `+${POINTS_NIVEAU} points\nAppuie sur Entrée pour continuer`);
   } else {
+    // Dernier niveau : bonus pour chaque vie restante.
+    const bonus = vies * BONUS_PAR_VIE;
+    score += bonus;
     etat = 'fin';
-    afficherMessage('Tu as vaincu les fantômes 🌙', 'Appuie sur Entrée pour rejouer');
+    sauverSiRecord();
+    afficherMessage('Tu as vaincu les fantômes 🌙', [
+      `+${POINTS_NIVEAU} points, et +${bonus} pour ${vies > 1 ? `tes ${vies} vies restantes` : 'ta vie restante'}`,
+      `Score final : ${score}`,
+      ligneRecord(),
+      'Appuie sur Entrée pour rejouer',
+    ].join('\n'));
   }
+  afficherScore();
 }
 
 // Entrée : recommencer, continuer ou rejouer selon la situation.
 addEventListener('keydown', (e) => {
   if (e.code !== 'Enter') return;
+  if (etat === 'titre') demarrer();
   if (etat === 'perdu') chargerNiveau(indexNiveau);
   else if (etat === 'gagne') chargerNiveau(indexNiveau + 1);
-  else if (etat === 'fin') chargerNiveau(0);
+  else if (etat === 'fin' || etat === 'gameover') nouvellePartie();
 });
 
 // ==================== PAUSE ====================
@@ -161,14 +290,33 @@ addEventListener('resize', () => {
   if (etat === 'intro') cadrerCarte();
 });
 
-// ==================== C'EST PARTI ====================
+// ==================== ÉCRAN TITRE ====================
+// On prépare le niveau 1 (pour avoir une scène à dessiner), mais on attend le joueur :
+// l'intro et ses 3 secondes de mémorisation ne démarrent qu'au clic sur « Jouer ».
+const ecranTitre = document.querySelector('#ecran-titre');
+const boutonJouer = document.querySelector('#bouton-jouer');
+
 chargerNiveau(0);
+etat = 'titre';
+cacherMessage();
+afficherRecord();
+try { localStorage.removeItem('eclipseRecord'); } catch {}   // ancien format du record (un simple nombre)
+
+function demarrer() {
+  ecranTitre.classList.add('cache');
+  boutonJouer.blur();   // sinon Espace « re-cliquerait » sur le bouton
+  nouvellePartie();     // repart de zéro : le chrono de l'intro commence maintenant
+}
+
+boutonJouer.addEventListener('click', demarrer);
+
+// ==================== C'EST PARTI ====================
 
 lancerBoucle(renderer, {
   selecteur: document.querySelector('#fps'),
   affichage: document.querySelector('#fps-reel'),
   mettreAJour: (delta, temps) => {
-    if (enPause) return;   // en pause, plus rien ne bouge (mais l'image reste affichée)
+    if (enPause || etat === 'titre') return;   // en pause ou sur l'écran titre, rien ne bouge
 
     chrono += delta;
 

@@ -203,14 +203,7 @@ function perdre() {
     sauverSiRecord();
     afficherMessage('Attrapé !', `−1 vie, −${MALUS_ATTRAPE} points\nAppuie sur Entrée pour recommencer`);
   } else {
-    etat = 'gameover';
-    sauverSiRecord();
-    afficherMessage('Game over', [
-      `Tu es arrivé au niveau ${indexNiveau + 1} / ${niveaux.length}`,
-      `Score : ${score}`,
-      ligneRecord(),
-      'Appuie sur Entrée pour rejouer',
-    ].join('\n'));
+    terminer(false);   // plus de vie : fin de la partie
   }
 }
 
@@ -226,28 +219,55 @@ function gagner() {
     sauverSiRecord();
     afficherMessage('Niveau réussi !', `+${POINTS_NIVEAU} points\nAppuie sur Entrée pour continuer`);
   } else {
-    // Dernier niveau : bonus pour chaque vie restante.
-    const bonus = vies * BONUS_PAR_VIE;
-    score += bonus;
-    etat = 'fin';
-    sauverSiRecord();
-    afficherMessage('Tu as vaincu les fantômes 🌙', [
-      `+${POINTS_NIVEAU} points, et +${bonus} pour ${vies > 1 ? `tes ${vies} vies restantes` : 'ta vie restante'}`,
-      `Score final : ${score}`,
-      ligneRecord(),
-      'Appuie sur Entrée pour rejouer',
-    ].join('\n'));
+    terminer(true);    // dernier niveau réussi : fin de la partie
   }
   afficherScore();
+}
+
+// ==================== FIN DE PARTIE ====================
+const ecranFin = document.querySelector('#ecran-fin');
+const finTitre = document.querySelector('#fin-titre');
+const finRang = document.querySelector('#fin-rang');
+const finDetail = document.querySelector('#fin-detail');
+const boutonRejouer = document.querySelector('#bouton-rejouer');
+
+// Un titre selon le score (le maximum possible est 3 × 15 + 5 × 10 = 95).
+function rangSelonScore(points) {
+  if (points >= 90) return "🌕 Maître de l'éclipse : les fantômes ne t'ont presque jamais vu.";
+  if (points >= 60) return '🌔 Lune rusée : encore un effort pour la perfection.';
+  if (points >= 30) return '🌓 Demi-lune : tu commences à maîtriser la nuit.';
+  return '🌒 Lune timide : la nuit est encore pleine de dangers.';
+}
+
+// Appelée quand il n'y a plus de vie (victoire = false) ou quand le dernier niveau est réussi (victoire = true).
+function terminer(victoire) {
+  if (victoire) score += vies * BONUS_PAR_VIE;   // bonus pour chaque vie restante
+  etat = victoire ? 'fin' : 'gameover';
+  sauverSiRecord();
+  afficherScore();
+  cacherMessage();
+
+  finTitre.textContent = victoire ? 'Tu as vaincu les fantômes 🌙' : 'Game over';
+  finRang.textContent = rangSelonScore(score);
+  finDetail.textContent = [
+    victoire
+      ? `+${vies * BONUS_PAR_VIE} points pour ${vies > 1 ? `tes ${vies} vies restantes` : 'ta vie restante'}`
+      : `Tu es arrivé au niveau ${indexNiveau + 1} / ${niveaux.length}`,
+    `Score final : ${score}`,
+    ligneRecord(),
+  ].join('\n');
+
+  ecranFin.hidden = false;   // l'attribut hidden : true = caché, false = visible
+  boutonRejouer.focus();     // Entrée ou Espace relance directement
 }
 
 // Entrée : recommencer, continuer ou rejouer selon la situation.
 addEventListener('keydown', (e) => {
   if (e.code !== 'Enter') return;
-  if (etat === 'titre') demarrer();
-  if (etat === 'perdu') chargerNiveau(indexNiveau);
+  if (e.target instanceof HTMLButtonElement) return;   // un bouton a le focus : c'est lui qui gère Entrée
+  if (etat === 'titre' || etat === 'fin' || etat === 'gameover') demarrer();
+  else if (etat === 'perdu') chargerNiveau(indexNiveau);
   else if (etat === 'gagne') chargerNiveau(indexNiveau + 1);
-  else if (etat === 'fin' || etat === 'gameover') nouvellePartie();
 });
 
 // ==================== PAUSE ====================
@@ -288,6 +308,7 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   if (etat === 'intro') cadrerCarte();
+  if (etat === 'titre') placerCameraMenu();
 });
 
 // ==================== ÉCRAN TITRE ====================
@@ -296,19 +317,50 @@ addEventListener('resize', () => {
 const ecranTitre = document.querySelector('#ecran-titre');
 const boutonJouer = document.querySelector('#bouton-jouer');
 
+const caseAnimerFond = document.querySelector('#animer-fond');
+
+// ---------- Le fond du menu : la caméra tourne lentement autour de la lune, de nuit ----------
+// Respecte le réglage système « réduire les animations » : le fond est figé par défaut.
+const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VITESSE_ORBITE = 0.15;   // radians par seconde (≈ un tour en 40 s)
+let angleMenu = 0;
+
+// Le choix du joueur est gardé dans le navigateur ; sans choix, on suit le réglage système.
+let choixFond = null;
+try { choixFond = localStorage.getItem('eclipse-animer-fond'); } catch {}
+caseAnimerFond.checked = choixFond === null ? !mouvementReduit : choixFond === 'oui';
+
+caseAnimerFond.addEventListener('change', () => {
+  try { localStorage.setItem('eclipse-animer-fond', caseAnimerFond.checked ? 'oui' : 'non'); } catch {}
+});
+
+// Place la caméra en hauteur, sur un cercle autour de la lune (au-dessus des murs).
+function placerCameraMenu() {
+  const centre = joueur.objet.position;
+  camera.position.set(centre.x + Math.sin(angleMenu) * 3.5, 4.5, centre.z + Math.cos(angleMenu) * 3.5);
+  camera.lookAt(centre.x, 0.5, centre.z);
+}
+
 chargerNiveau(0);
 etat = 'titre';
 cacherMessage();
 afficherRecord();
+// De nuit : seule la lune éclaire, on ne peut donc pas tricher en lisant le plan derrière le menu.
+ambiance.intensity = AMBIANCE_NUIT;
+soleil.intensity = 0;
+placerCameraMenu();
 try { localStorage.removeItem('eclipseRecord'); } catch {}   // ancien format du record (un simple nombre)
 
+// Lance une nouvelle partie (bouton Jouer, bouton Rejouer ou Entrée).
 function demarrer() {
   ecranTitre.classList.add('cache');
-  boutonJouer.blur();   // sinon Espace « re-cliquerait » sur le bouton
-  nouvellePartie();     // repart de zéro : le chrono de l'intro commence maintenant
+  ecranFin.hidden = true;
+  document.activeElement?.blur();   // sinon Espace « re-cliquerait » sur le bouton
+  nouvellePartie();                 // repart de zéro : le chrono de l'intro commence maintenant
 }
 
 boutonJouer.addEventListener('click', demarrer);
+boutonRejouer.addEventListener('click', demarrer);
 
 // ==================== C'EST PARTI ====================
 
@@ -316,7 +368,15 @@ lancerBoucle(renderer, {
   selecteur: document.querySelector('#fps'),
   affichage: document.querySelector('#fps-reel'),
   mettreAJour: (delta, temps) => {
-    if (enPause || etat === 'titre') return;   // en pause ou sur l'écran titre, rien ne bouge
+    // Écran titre : seule la caméra bouge (si la case est cochée), rien d'autre.
+    if (etat === 'titre') {
+      if (caseAnimerFond.checked) {
+        angleMenu += VITESSE_ORBITE * delta;
+        placerCameraMenu();
+      }
+      return;
+    }
+    if (enPause) return;   // en pause, plus rien ne bouge (mais l'image reste affichée)
 
     chrono += delta;
 

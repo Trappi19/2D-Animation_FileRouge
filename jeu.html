@@ -37,27 +37,42 @@
       }
       #message p { margin: 0; font-size: 1.2rem; line-height: 1.6; color: #a9aed0; white-space: pre-line; }   /* pre-line : les \n font un retour à la ligne */
 
-      /* ---------- L'écran titre (avant la première partie) ---------- */
-      #ecran-titre {
+      /* ---------- Les écrans titre et fin (même style) ---------- */
+      /* Sans cette règle, « display: grid » ci-dessous l'emporterait sur l'attribut hidden. */
+      [hidden] { display: none !important; }
+
+      .ecran {
         position: fixed; inset: 0; z-index: 1;    /* par-dessus tout le reste */
         display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center;
-        background: radial-gradient(circle, #270d30, #000000 70%);   /* cache la carte derrière */
+        background: radial-gradient(circle, #270d30cc, #000000ee 75%);   /* on devine la scène derrière */
         transition: opacity 0.5s;
       }
       #ecran-titre.cache { opacity: 0; pointer-events: none; }
-      #ecran-titre h1 {
+      .ecran h1 {
         margin: 0; font-size: clamp(3rem, 12vw, 6rem);
         text-shadow: 0 0 30px #cfe0ff;            /* la lune qui brille */
       }
-      #ecran-titre p { margin: 0; color: #a9aed0; }
-      #bouton-jouer {
+      .ecran p { margin: 0; color: #a9aed0; }
+      .ecran .bouton-principal {
         padding: 14px 40px; border: 0; border-radius: 999px;
         background: #11c0c0; color: #270d30;
         font: 700 1.3rem system-ui, sans-serif; cursor: pointer;
         transition: scale 0.2s;
       }
-      #bouton-jouer:hover,
-      #bouton-jouer:focus-visible { scale: 1.08; }
+      .ecran .bouton-principal:hover,
+      .ecran .bouton-principal:focus-visible { scale: 1.08; }
+      #ecran-fin h1 { font-size: clamp(2.5rem, 9vw, 4.5rem); }
+      #fin-rang { color: #eceefa; font-size: 1.3rem; }
+      #fin-detail { font-size: 1.1rem; line-height: 1.6; white-space: pre-line; }
+      .option { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #a9aed0; cursor: pointer; }
+
+      /* ---------- Animations réduites ---------- */
+      /* Si le système demande moins d'animations : pas de fondus ni d'effets au survol. */
+      @media (prefers-reduced-motion: reduce) {
+        #message, .ecran, .ecran .bouton-principal { transition: none; }
+        .ecran .bouton-principal:hover,
+        .ecran .bouton-principal:focus-visible { scale: none; outline: 3px solid #eceefa; }
+      }
 
       /* ---------- Le record, en bas à gauche ---------- */
       #record {
@@ -91,10 +106,21 @@
       <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> bouger · <kbd>Espace</kbd> lumière · <kbd>P</kbd> pause
     </div>
 
-    <div id="ecran-titre">
+    <!-- Écran titre : visible au chargement -->
+    <div id="ecran-titre" class="ecran">
       <h1>Éclipse</h1>
       <p>Tu es la lune. Brille pour trouver la sortie… mais les fantômes te verront.</p>
-      <button id="bouton-jouer" type="button">▶ Jouer</button>
+      <button id="bouton-jouer" class="bouton-principal" type="button">▶ Jouer</button>
+      <p>ou appuie sur Entrée</p>
+      <label class="option"><input type="checkbox" id="animer-fond" /> Animer le fond</label>
+    </div>
+
+    <!-- Écran de fin : caché au départ (attribut hidden), affiché par terminer() -->
+    <div id="ecran-fin" class="ecran" hidden>
+      <h1 id="fin-titre">Game over</h1>
+      <p id="fin-rang"></p>
+      <p id="fin-detail"></p>
+      <button id="bouton-rejouer" class="bouton-principal" type="button">↻ Rejouer</button>
       <p>ou appuie sur Entrée</p>
     </div>
 
